@@ -44,7 +44,10 @@ export default function Page() {
   return (
     <div className={current.id === "listen" ? "home" : "inner"} inert={!route}>
       <header>
-        <a className="brand" href="#listen"><span aria-hidden="true" />Edam</a>
+        <div className="brand">Edam <small>Spatial attention aid</small></div>
+        <div className="tabs" hidden={menuOpen}>
+          {routes.map(({id,title})=><a key={id} href={"#"+id} aria-current={current.id===id?"page":undefined}>{title}</a>)}
+        </div>
         <button className="pill" onClick={() => {
           setMenuOpen(true);
           menu.current?.showModal();

@@ -4,7 +4,7 @@ import { coordinates, transition, type Cycle } from "./trajectory";
 import { testTone } from "./tone";
 
 export type Playback = "idle" | "loading" | "playing" | "paused" | "ended" | "left" | "right" | "error";
-export type Source = "story" | "missing" | "network" | "invalid";
+export type Source = "story" | "missing" | "network" | "invalid" | "local";
 let sharedContext: AudioContext | undefined;
 
 function graph(ctx: AudioContext) {
@@ -17,18 +17,20 @@ function graph(ctx: AudioContext) {
     panningModel: "HRTF", distanceModel: "inverse", refDistance: 1, rolloffFactor: 1, positionZ: -1,
   });
   const master = ctx.createGain();
+  const volume = ctx.createGain();
   master.gain.value = 0;
   const splitter = ctx.createChannelSplitter(2);
   const left = ctx.createAnalyser(), right = ctx.createAnalyser();
-  panner.connect(master);
+  panner.connect(volume);
+  volume.connect(master);
   master.connect(ctx.destination);
   master.connect(splitter);
   splitter.connect(left, 0);
   splitter.connect(right, 1);
   const ears = ctx.createChannelMerger(2);
-  ears.connect(master);
-  return { ctx, master, panner, ears, left: meter(left), right: meter(right),
-    disconnect: () => [master, splitter, panner, ears].forEach(node => node.disconnect()) };
+  ears.connect(volume);
+  return { ctx, master, volume, panner, ears, left: meter(left), right: meter(right),
+    disconnect: () => [master, volume, splitter, panner, ears].forEach(node => node.disconnect()) };
 }
 
 export class Player {
@@ -47,6 +49,38 @@ export class Player {
   private frame?: number;
   private status: Playback = "idle";
   private source?: Source;
+  private volume = 0.8;
+
+  setVolume(value: number) {
+    this.volume = value;
+    if (this.audio) this.audio.volume.gain.setTargetAtTime(value, this.audio.ctx.currentTime, 0.015);
+  }
+
+  async useFile(file: File) {
+    this.stop();
+    const generation = this.generation;
+    this.set("loading");
+    try {
+      const ctx = sharedContext ??= new AudioContext();
+      await ctx.resume();
+      if (generation !== this.generation) return;
+      const bytes = await file.arrayBuffer();
+      if (generation !== this.generation) return;
+      const buffer = await ctx.decodeAudioData(bytes);
+      if (generation !== this.generation) return;
+      const mono = ctx.createBuffer(1, buffer.length, buffer.sampleRate);
+      const out = mono.getChannelData(0);
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const samples = buffer.getChannelData(c);
+        for (let i = 0; i < samples.length; i++) out[i] += samples[i] / buffer.numberOfChannels;
+      }
+      this.clip = mono;
+      this.source = "local";
+      this.set("idle");
+    } catch {
+      if (generation === this.generation) this.set("error");
+    }
+  }
 
   constructor(
     private moving: boolean, private cycle: Cycle,
@@ -152,6 +186,7 @@ export class Player {
       await ctx.resume();
       if (generation !== this.generation) return;
       const audio = this.audio ??= graph(ctx);
+      audio.volume.gain.value = this.volume;
       if (!ear && !this.clip) {
         const loaded = await this.load(ctx, this.request = new AbortController());
         if (!loaded || generation !== this.generation) return;
@@ -179,7 +214,7 @@ export class Player {
         const node = ctx.createBufferSource();
         this.node = node;
         node.buffer = this.clip!;
-        node.loop = this.source !== "story";
+        node.loop = this.source !== "story" && this.source !== "local";
         node.connect(audio.panner);
         node.onended = () => {
           if (generation === this.generation) {

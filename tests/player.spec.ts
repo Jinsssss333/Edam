@@ -122,7 +122,7 @@ test("playback stops on route exit, silent on return", async ({page}) => {
   });
   await page.goto("/");
   await page.locator(".play").click();
-  await expect(page.getByRole("button",{name:"Pause"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Pause"})).toBeEnabled();
   await page.getByRole("button",{name:"Menu"}).click();
   await expect(page.locator("body")).toHaveAttribute("data-stopped","yes");
   await page.getByRole("link",{name:"Review"}).click();
