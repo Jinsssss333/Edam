@@ -114,3 +114,11 @@ nav a {justify-content:flex-start}
   .arc {height:106px}
   .sample {padding:8px 0}
 }
+
+.arena {height:clamp(110px,28vh,290px);background:var(--soft);position:relative;border-radius:16px}
+.target {position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#056461;
+ width:clamp(56px,22%,76px);aspect-ratio:1;touch-action:manipulation}
+.end {justify-content:flex-end}
+.task {max-width:none}
+@media(max-height:520px){.task {gap:6px;margin:6px auto;padding:10px}.task h1{font-size:1.1rem}.arena{height:85px}}
+

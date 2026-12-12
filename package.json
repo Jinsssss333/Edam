@@ -7,7 +7,7 @@
     "build": "next build",
     "preview": "serve out -l tcp://127.0.0.1:3000 --no-clipboard --no-port-switching",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run tests/trajectory.test.ts",
+    "test": "vitest run tests/trajectory.test.ts tests/checkin.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
