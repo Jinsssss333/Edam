@@ -133,26 +133,24 @@ test("playback stops on route exit, silent on return", async ({page}) => {
 
 test("left and right headphone checks isolate the chosen output", async ({page}) => {
   await page.goto("/");
-  await page.getByRole("button", {name:"Check headphones"}).click();
+
   for (const name of ["Left", "Right"]) {
     await page.getByRole("button", {name,exact:true}).click();
     await expect.poll(async () => page.locator("meter").evaluateAll(nodes =>
       nodes.map(m => (m as HTMLMeterElement).value > 0.001)
     ), {intervals:[20,50,100]}).toEqual([name === "Left", name === "Right"]);
   }
-  await page.getByRole("button",{name:"Done"}).click();
+  await expect(page.getByRole("button",{name:"Right",exact:true})).toHaveAttribute("aria-pressed","false");
   await expect(page.locator(".play")).toHaveText("Play");
 });
 
 test("headphone check offers centre playback without starting sound", async ({page}) => {
   await page.goto("/#listen");
   const button = (name: string) => page.getByRole("button", {name, exact:true});
-  await button("Check headphones").click();
-  await button("Use centre").click();
+  await button("Centre").click();
   await expect(button("Play")).toBeVisible();
   await button("How sound moves").click();
   await expect(button("Centre")).toHaveAttribute("aria-pressed","true");
-  await button("Check headphones").click();
-  await button("Use moving sound").click();
+  await button("Move right to left").click();
   await expect(button("Move right to left")).toHaveAttribute("aria-pressed","true");
 });

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { AudioLines, Headphones, Pause, Play, Square, X } from "lucide-react";
+import { ChevronDown, Pause, Play, Square } from "lucide-react";
 import { Player, type Playback, type Source } from "../audio/engine";
 import { story } from "../content/approved-copy.json";
 import { atLeft, type Cycle } from "../audio/trajectory";
 
 const reasons = { missing: "Recording not supplied", invalid: "Recording needs valid mono audio", network: "Recording unavailable" };
 
-export function Listen({ menuOpen }: { menuOpen: boolean }) {
+export function Listen({ menuOpen,onSource }: { menuOpen: boolean;onSource:(source?:Source)=>void }) {
   const [status, setStatus] = useState<Playback>("idle");
   const [source, setSource] = useState<Source>();
   const [moving, setMoving] = useState(true);
@@ -16,7 +16,7 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
   const [reduce, setReduce] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const player = useRef<Player | null>(null);
-  const earCheck = useRef<HTMLDialogElement>(null);
+  useEffect(()=>onSource(source),[onSource,source]);
   const dot = useRef<SVGCircleElement>(null);
   const angle = useRef<HTMLSpanElement>(null);
   const marker = useRef<HTMLSpanElement>(null);
@@ -80,57 +80,56 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
     <div className={reduce ? "stage reduce" : "stage"}>
       <span className="edge" ref={marker} aria-hidden="true" />
       <div className="player">
-        <h1 className="eyebrow" tabIndex={-1}>Follow the sound</h1>
-        <p className="instruction"><Headphones />{moving ? "With headphones, listen as the sound moves from right to left." : "The sound stays in the centre."}</p>
+        <h1 className="sr-only" tabIndex={-1}>Follow the sound</h1>
         <div className="sample">
-          <h2>Sample reading <small>{story.title}</small></h2>
-          <p>{story.excerpt.slice(0,3).join(" ")}</p>
+          <h2 className="eyebrow">Sample reading <small>Left-edge aligned</small></h2>
+          <p>{story.excerpt.slice(0,2).join(" ")}</p>
         </div>
         <div className="controls">
-          <button className="play" data-active={active} onClick={() => active ? player.current?.stop() : player.current?.play()}>
-            {active ? <Square fill="currentColor" /> : <Play className="triangle" fill="currentColor" />}
+          <button className="play" onClick={() => active ? player.current?.stop() : player.current?.play()}>
+            {active ? <Square fill="currentColor" /> : <Play fill="currentColor" />}
             {label}
           </button>
-        </div>
-        <div className="player-status" role="status">
-          {status === "error" ? "Audio unavailable. Check your output and retry." :
-            status === "loading" ? "Preparing sound…" :
-            source === "local" ? "Local recording · mono" : test ? "Built-in test tone" : source === "story" ? "The First Boat" : ""}
-          {status === "paused" && " · Paused"}
-        </div>
-        <div className="player-footer">
-          {active ? (
-            <button className="pill" disabled={status === "loading"}
-              onClick={() => status === "paused" ? player.current?.play() : player.current?.pause()}>
-              {status === "paused" ? <><Play />Resume</> : <><Pause />Pause</>}
-            </button>
-          ) : (
-            <button className="pill" aria-haspopup="dialog" onClick={() => earCheck.current?.showModal()}>
-              <Headphones />Check headphones
-            </button>
-          )}
-          <button className="pill" aria-expanded={show} aria-controls="signals" onClick={() => setShow(!show)}>
-            <AudioLines />{show ? "Hide details" : "How sound moves"}
+          <button className="pause" disabled={status!=="playing" && status!=="paused"}
+            onClick={() => status === "paused" ? player.current?.play() : player.current?.pause()}>
+            {status === "paused" ? <><Play fill="currentColor"/>Resume</> : <><Pause fill="currentColor"/>Pause</>}
           </button>
+          <span className="player-status" role="status">
+            {status==="error" ? "Audio unavailable. Try again." : status==="loading" ? "Preparing sound…" :
+              source==="local" ? "Local recording · mono" : test ? "Built-in test tone" : source==="story" ? story.title : ""}
+            {status==="paused" && " · Paused"}
+          </span>
         </div>
       </div>
       <section className="settings card">
-        <h2 className="eyebrow">Audio controls</h2>
-        <div className="options" role="group" aria-label="Sound position">
-          <button aria-pressed={!moving} onClick={() => configure(false, cycle)}>Centre</button>
-          <button aria-pressed={moving} onClick={() => configure(true, cycle)}>Move right to left</button>
+        <h2 className="eyebrow">Audio Controls</h2>
+        <div className="setting">Mode
+          <div className="options" role="group" aria-label="Sound position">
+            <button aria-label="Move right to left" aria-pressed={moving} onClick={() => configure(true, cycle)}>Moving R→L</button>
+            <button aria-pressed={!moving} onClick={() => configure(false, cycle)}>Centre</button>
+          </div>
         </div>
-        <div className="options" role="group" aria-label="Sweep speed">
-          <button aria-pressed={cycle === 8} onClick={() => configure(moving, 8)}>Standard · 8 s</button>
-          <button aria-pressed={cycle === 12} onClick={() => configure(moving, 12)}>Slow · 12 s</button>
+        <div className="setting">Speed
+          <div className="options" role="group" aria-label="Sweep speed">
+            <button aria-label="Standard · 8 s" aria-pressed={cycle === 8} onClick={() => configure(moving, 8)}>Standard 8s</button>
+            <button aria-label="Slow · 12 s" aria-pressed={cycle === 12} onClick={() => configure(moving, 12)}>Slow 12s</button>
+          </div>
         </div>
-        <label className="volume">Volume
+        <div className="setting">Ear Check
+          <div className="options ears" role="group" aria-label="Check headphones">
+            <button aria-pressed={status==="left"} onClick={()=>player.current?.play("left")}>Left</button>
+            <button aria-pressed={status==="right"} onClick={()=>player.current?.play("right")}>Right</button>
+          </div>
+        </div>
+        <label className="setting">Reduce motion<input className="switch" type="checkbox" checked={reduce} onChange={e=>setReduce(e.target.checked)}/></label>
+        <label className="volume">
+          <span>Volume <small>{volume}%</small></span>
           <input type="range" min="0" max="100" value={volume} onChange={e => {
             setVolume(+e.target.value);
             player.current?.setVolume(+e.target.value / 100);
-          }} /><span>{volume}%</span>
+          }} />
         </label>
-        <label className="check"><input type="checkbox" checked={reduce} onChange={e=>setReduce(e.target.checked)} />Reduce motion</label>
+        <div className="load">
         <input type="file" accept="audio/*" hidden ref={file} onChange={e=>{
           const chosen = e.target.files?.[0];
           if (chosen) void player.current?.useFile(chosen);
@@ -138,8 +137,13 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
         }} />
         {source === "local" ?
           <button className="pill" onClick={()=>player.current?.retryRecording()}>Play default audio</button> :
-          <button className="pill" onClick={()=>file.current?.click()}>Load local audio</button>}
+          <button className="pill" onClick={()=>file.current?.click()}>Load local audio (mono downmix)</button>}
+        </div>
       </section>
+      <div className="drawer">
+        <button className="drawer-toggle" aria-label="How sound moves" aria-expanded={show} aria-controls="signals" onClick={()=>setShow(!show)}>
+          How sound moves <small>Virtual source &amp; measured L/R signal</small><ChevronDown/>
+        </button>
       <section className="card" id="signals" hidden={!show} aria-label="How sound moves">
         <div className="plot">
         <div className="readout">Virtual source <span ref={angle}>Centre</span></div>
@@ -156,31 +160,10 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
           <p className="source-note">{reasons[source]}. Built-in test tone (drop public/audio/kochi-boat-mono.mp3 to replace)</p>
           <button className="pill" onClick={() => player.current?.retryRecording()}>Retry recording</button>
         </>}
-        {source === "story" && <p className="source-note">The First Boat · Mono recording</p>}
+        {source === "story" && <p className="source-note">The First Boat · Synthesized English voice · Mono</p>}
         </div>
       </section>
-      <dialog ref={earCheck} aria-label="Check headphones" onClose={() => player.current?.stop()}>
-        <div className="dialog-body">
-          <div className="dialog-title">
-            <h2>Check headphones</h2>
-            <button aria-label="Close" onClick={() => earCheck.current?.close()}><X /></button>
-          </div>
-          <p>Start at a low volume. Choose a side to hear a short tone.</p>
-          <div className="options">
-            <button aria-pressed={status === "left"} onClick={() => player.current?.play("left")}>Left</button>
-            <button aria-pressed={status === "right"} onClick={() => player.current?.play("right")}>Right</button>
-          </div>
-          {status === "error" && <p role="alert">Audio unavailable. Check your output.</p>}
-          <p>If the sides sound reversed, check how your headphones are worn. If you can’t tell the sides apart, try centred sound.</p>
-          <div className="options">
-            <button onClick={() => {
-              configure(!moving, cycle);
-              earCheck.current?.close();
-            }}>{moving ? "Use centre" : "Use moving sound"}</button>
-            <button className="pill" onClick={() => earCheck.current?.close()}>Done</button>
-          </div>
-        </div>
-      </dialog>
+      </div>
     </div>
   );
 }

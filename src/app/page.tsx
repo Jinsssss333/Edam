@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CircleDot, ClipboardList, Headphones, Menu, ScrollText, X } from "lucide-react";
+import { CircleDot, ClipboardList, Headphones, ScrollText, X } from "lucide-react";
+import { Offline } from "./Offline";
+import type { Source } from "../audio/engine";
 import { Listen } from "../views/Listen";
 import { CheckIn } from "../views/CheckIn";
 import { Review } from "../views/Review";
@@ -16,6 +18,7 @@ const routes = [
 ] as const;
 
 export default function Page() {
+  const [source,setSource] = useState<Source>();
   const [route, setRoute] = useState<(typeof routes)[number] | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
@@ -45,7 +48,7 @@ export default function Page() {
   return (
     <div className={current.id === "listen" ? "home" : "inner"} inert={!route}>
       <header>
-        <div className="brand">Edam <small>Spatial attention aid</small></div>
+        <div className="brand">Edam <small>Spatial Attention Aid</small><Offline source={source}/></div>
         <div className="tabs" hidden={menuOpen}>
           {routes.map(({id,title})=><a key={id} href={"#"+id} aria-current={current.id===id?"page":undefined}>{title}</a>)}
         </div>
@@ -53,7 +56,7 @@ export default function Page() {
           setMenuOpen(true);
           menu.current?.showModal();
         }} aria-haspopup="dialog">
-          <Menu /> Menu
+          Menu
         </button>
         <dialog ref={menu} aria-label="Menu" onClose={() => setMenuOpen(false)} onClick={e => {
           if (e.target === e.currentTarget) menu.current?.close();
@@ -72,7 +75,7 @@ export default function Page() {
           </div>
         </dialog>
       </header>
-      <main ref={main}><Runs><View menuOpen={menuOpen} /></Runs></main>
+      <main ref={main}><Runs><View menuOpen={menuOpen} onSource={setSource} /></Runs></main>
     </div>
   );
 }
