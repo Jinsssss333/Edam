@@ -1,7 +1,7 @@
 # Edam · Architecture decisions
 
 **Status** — Design for the first static release. No app code or device validation yet.  
-**Read next** — [Screen and button walkthrough](EDAM-WEB-WORKFLOW.md) · [Build order and run types](EDAM-BUILD-PLAN.md) · [Pitch script](EDAM-PITCH.md)
+**Implementation reference** — [Run types](#run-schema) · [Build order](#build-order) · [Screen and button walkthrough](EDAM-WEB-WORKFLOW.md) · [Pitch script](EDAM-PITCH.md)
 
 ## 1. Choose the proof before the infrastructure
 
@@ -96,7 +96,14 @@ Both analysers are terminal taps. A separate, exclusive ear check routes a brief
 | Centre ↔ Move | Preserve the narration position. Smoothly centre or begin a fresh sweep from the right. Changing the mode while paused must not start playback. |
 | Standard ↔ Slow | Scale the sweep duration only, preserving its phase. Never change speech pitch or rate. |
 
-**Clock separation.** Use AudioContext time and scheduled AudioParam position values for motion. Schedule ahead in short overlapping planning windows without duplicating events. Replace future automation when changing modes. Use animation frames only to sample and draw. Compute the displayed angle from the same time origin and trajectory as the sound.
+### Motion and interruption
+
+1. Pin the listener at (0, 0, 0), facing (0, 0, −1) with up (0, 1, 0). Position the source at unit radius using `distanceModel: 'inverse'`, `refDistance: 1` and `rolloffFactor: 1`. At Centre use (0, 0, −1). Check support for HRTF and automated position parameters before offering motion.
+2. Use one audio clock origin for the sweep. Keep the clip offset independent of sweep time. At entry ease from the current direction to +60°, then begin the timed glide. In each moving phase clamp progress u to [0, 1] and interpolate the angle with `u²(3 − 2u)`. Hold a constant angle between phases.
+3. Sample the angle every 10 ms including exact phase endpoints. Derive X and Z together and schedule [paired curves](https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/setValueCurveAtTime) with identical start times and durations, or use dense linear ramps through those same points. Interpolation approximates the unit circle. Test the maximum radius error between samples against 0.001. Do not chase X and Z independently with exponential targets.
+4. Schedule contiguous, non-overlapping segments ahead of playback on `AudioContext.currentTime`. Track the scheduled end to avoid duplicates. Refill before that boundary. If late, resume at the current phase without replaying missed segments. Draw the dot, angle and marker from the same trajectory and clock. Drawing frames never move the audio.
+5. For a mode or speed change, capture the current direction from the model at one audio timestamp. Cancel both axes together. Feature-detect [cancelAndHoldAtTime](https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/cancelAndHoldAtTime). If unavailable, clear the owned position timelines with `cancelScheduledValues(0)` and explicitly seed both current values with `setValueAtTime` before scheduling the replacement. If an engine cannot safely replace active curves, select the linear-ramp implementation. Verify both paths in a browser.
+6. Stop, route exit or page hide cancels outstanding loads and automation, retires the source, stops the refill timer and drawing loop, resets the marker and clears meters. Check the operation generation after every await, including failed loads. A cancellation must never trigger test-tone playback. Pause alone preserves offset and phase.
 
 | Phase | Standard | Slow | Virtual source |
 |---|---|---|---|
@@ -108,12 +115,37 @@ Use unit radius, x = sin(θ), y = 0, z = −cos(θ), with degrees converted to r
 
 ## 5. Check-in, database and export
 
-Use the exact version 1 Trial and Run definitions in [Stage E](EDAM-BUILD-PLAN.md). The first release accepts only completed live `quick4` records with four quiet trials. Reject fixtures from the runtime. Keep IDs for active attempts separate from the stored record. Do not infer eye movements, listening performance or recovery.
+<a id="run-schema"></a>
+
+### Stage E · Run schema
+
+```ts
+type Trial = {
+  index: number
+  band: 'farLeft' | 'nearLeft' | 'nearRight' | 'farRight'
+  condition: 'quiet' | 'centred' | 'moving'
+  input: 'touch' | 'mouse' | 'keyboard' | null
+  outcome: 'hit' | 'timeout'
+  responseMs: number | null
+}
+type Run = {
+  version: 1
+  runId: string
+  origin: 'live-demo' | 'test-fixture'
+  protocol: 'quick4' | 'paired8'
+  deadlineMs: number
+  trials: Trial[]
+}
+```
+
+The first release accepts only completed live `quick4` records with four quiet trials. Reject fixtures from the runtime. Keep IDs for active attempts separate from the stored record. Do not infer eye movements, listening performance or recovery.
 
 1. Ready → optional practice → explicit Start → 250 ms gap → visible → hit or timeout → repeat → complete. Practice is unscored. Target order is near right, far left, far right, near left. One fixed-height row, four band centres at 12.5%, 37.5%, 62.5% and 87.5% of usable width. Never randomise the stage run.
 2. Anchor the active trial's start to the first display frame using `performance.now()`. One target button accepts pointer or keyboard activation. Ignore outside taps, repeated keydowns, compatibility clicks and any old ID. Check the clock inside the handler. At or beyond 3,500 ms settle as a timeout even if the timer is late. Timeouts have null input and null response. Settling once invalidates the trial.
 3. Stop, navigation, hidden document or disruptive resize aborts without persisting partial results. A completed valid run enters memory immediately. Only an explicit pre-run choice permits a write. Await the transaction's completion before showing Saved.
-4. Compute summaries from the same selected immutable run as the CSV. Group by band and side. Count hits and total, use the median of hit latencies, and show an em dash for an empty set. Preserve input method and flag mixed methods rather than pooling them for comparisons. No per-band percentages or arrows implying improvement.
+4. Compute summaries from the same selected immutable run as the CSV. Group by band, side and condition. Count hits, timeouts and presentations. Compute timeout fraction as timeouts divided by presentations, or null for an empty group. Median uses hits only. Display — when a median is unavailable. Preserve input method and flag mixed methods rather than pooling them for comparisons. No per-band percentages or arrows implying improvement.
+
+**Unit fixture only** — near right 610 ms, far left timeout, far right 730 ms, near left 820 ms. Expect one left hit out of two with a median of 820 ms and two right hits with a median of 670 ms. All timeouts yield null medians. Never preload example events into the app.
 
 ### Who owns what
 
@@ -137,15 +169,32 @@ Use a single serial queue for writes and clear operations. Guard selection again
 5. Distinguish **Preparing offline**, **App cached**, **Offline ready · story**, **Offline ready · test tone**, and **Online only**. Verify worker control and required assets via a worker message. Story readiness additionally needs cached audio and successful decoding after a gesture. Test-tone readiness requires the working generator. Save status is independent. Never infer readiness from browser connectivity alone.
 6. Adding the real MP3 requires a new build and priming each origin again. Verify the release ID changes, close the old client, reopen, play, and disconnect. No source edit, DB migration or clearing saved runs. A fallback-only release must be usable without a network timeout.
 
+<a id="build-order"></a>
+
 ## 7. Build gates and deliberate limits
+
+**Stage A · Content in parallel.** Use the approved Malayalam story and bilingual labels. Bundle `@fontsource/noto-sans-malayalam` locally in B. Prepare a permission-cleared mono recording with a fluent reader. Check the opening line, leading silence and audibility during the left hold. Compare the marked excerpt on paper and screen. The labelled tone can satisfy the engineering tests while this work continues.
+
+**Stages B–F · Work at the repository root.** Finish each row before expanding scope. Use `src/app`, `src/views`, `src/audio`, `src/checkin`, `src/storage`, `src/content`, `public`, `scripts` and `tests`. Keep the manifest, icons and optional recording local. Build with `next build && node scripts/generate-sw.mjs` and preview with the locally installed `serve out -l 3000`. Separate unit tests from the Playwright release suite.
 
 | Stage | Small implementation commits | Required evidence before advancing |
 |---|---|---|
 | B | Shell and approved copy, then hash routing and layout | Static build, refresh all hashes, keyboard and touch navigation, 320 px width, 200% zoom and projector layout |
 | C | Trajectory and mono fallback, then graph and transport, then indicators | Unit boundaries, 16 s mono silence, measured channel decay, stop during load, ten switches without doubled sound, human stereo and comfort check |
 | D | Reducer and schedule, then visible activity | Practice excluded, exactly four outcomes, at-deadline tap, late timer, double tap, tab hide and resize abort tests |
-| E | Storage and consent, then summary and CSV, then print | Stage E fixture gives L 1/2 at 820 ms and R 2/2 at 670 ms. All timeouts have no median. Check A/B selection, failed writes and deletes, export and grayscale A4. |
+| E | Storage and consent, then summary and CSV, then print | Verify the Stage E fixture, all timeouts, A/B selection, failed writes and deletes, export and a single grayscale A4 sheet with unclipped Malayalam and cut guides. |
 | F | Worker and readiness, then browser tests and rehearsal | Production preview, prime, go offline, reload all views, play, complete and save, reload same ID, export, clear and verify after reload. Repeat without consent, with storage blocked and with the server stopped. |
+
+### Device checks
+
+| Target | Evidence to collect |
+|---|---|
+| Windows Chrome or Edge, actual projector and stereo earphones | Launch the production preview, connect display, recheck output, change modes mid-glide, stop during loading and refresh each hash offline. |
+| Actual demo phone | Prime its HTTPS origin separately. Test one-handed Stop, screen lock and return, rotation during a trial, playback after a new gesture, local save, offline reopen and clear. |
+| WebKit if targeting iPhone | Exercise interrupted playback and both automation cancellation paths. Check storage denial and reopen in the actual browser or installed mode used on stage. Record any unsupported path. |
+| Release change | Prove that a tone-only install upgrades to a cached story on the next release without deleting the opted-in record. Verify an incomplete update leaves the previous shell usable. |
+
+Run three disconnected rehearsals on the presentation setup. Include a closed-tab reopen and a pass with the preview server stopped after priming. Record browser, device, release and any failed check. If only a running local server works, describe the demo as local.
 
 Keep the main demo independent of external services. Defer paired tasks, clinical sync, accounts, automated adjustment, volunteer features and extra content until there is field evidence. The first extension points are the content dictionary, audio source provider, versioned protocol and storage adapter. Do not build inactive infrastructure.
 
