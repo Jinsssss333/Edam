@@ -67,7 +67,7 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
       <span className="edge" ref={marker} aria-hidden="true" />
       <div className="player">
         <h1 tabIndex={-1}>Follow the sound</h1>
-        <p className="instruction"><Headphones /> Put on your headphones</p>
+        <p className="instruction"><Headphones /> {moving ? "Put on your headphones" : "Centre sound selected"}</p>
         <div className="controls">
           <button className="play" onClick={() => active ? player.current?.stop() : player.current?.play()}>
             {active ? <Square fill="currentColor" /> : <Play className="triangle" fill="currentColor" />}
@@ -133,7 +133,14 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
             <button aria-pressed={status === "right"} onClick={() => player.current?.play("right")}>Right</button>
           </div>
           {status === "error" && <p role="alert">Audio unavailable. Check your output.</p>}
-          <button className="pill" onClick={() => earCheck.current?.close()}>Done</button>
+          <p>If the sides sound reversed, check how your headphones are worn. If you can’t tell the sides apart, try centred sound.</p>
+          <div className="options">
+            <button onClick={() => {
+              configure(!moving, cycle);
+              earCheck.current?.close();
+            }}>{moving ? "Use centre" : "Use moving sound"}</button>
+            <button className="pill" onClick={() => earCheck.current?.close()}>Done</button>
+          </div>
         </div>
       </dialog>
     </div>

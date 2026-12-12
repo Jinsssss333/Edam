@@ -141,3 +141,16 @@ test("left and right headphone checks isolate the chosen output", async ({page})
   await page.getByRole("button",{name:"Done"}).click();
   await expect(page.locator(".play")).toHaveText("Play");
 });
+
+test("headphone check offers centre playback without starting sound", async ({page}) => {
+  await page.goto("/#listen");
+  const button = (name: string) => page.getByRole("button", {name, exact:true});
+  await button("Check headphones").click();
+  await button("Use centre").click();
+  await expect(button("Play")).toBeVisible();
+  await button("How sound moves").click();
+  await expect(button("Centre")).toHaveAttribute("aria-pressed","true");
+  await button("Check headphones").click();
+  await button("Use moving sound").click();
+  await expect(button("Move right to left")).toHaveAttribute("aria-pressed","true");
+});
