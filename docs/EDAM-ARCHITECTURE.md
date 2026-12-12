@@ -1,11 +1,12 @@
 # Edam · Architecture decisions
 
-**Status** — Design for the first static release. No app code or device validation yet.  
+**Status** — English listening shell and audio engine implemented. The check-in, review, printable kit and offline behaviour below are release specifications. Physical headphone and user testing remain open.
+
 **Implementation reference** — [Run types](#run-schema) · [Build order](#build-order) · [Screen and button walkthrough](EDAM-WEB-WORKFLOW.md) · [Pitch script](EDAM-PITCH.md)
 
 ## 1. Choose the proof before the infrastructure
 
-Give the panel one thing they can change, one thing they can verify and one thing they can keep. Change where the same recording appears to come from. Verify a new run survives an offline reload with permission. Take the patterned strip to a real page. Each of those actions must still work if the other two are skipped.
+Give the panel one thing they can change, one thing they can verify and one thing they can keep. Change where the same sound appears to come from. Verify a new run survives an offline reload with permission. Take the patterned strip to a real page. Each of those actions must still work if the other two are skipped.
 
 **Decision** — deploy one static, offline-capable Next.js application. All processing and records stay on the device. There are two independent activities, listening and an optional quiet tap task. They share presentation and lifecycle management. A listening session never writes a tap result. A tap never changes the audio or marker. This separation prevents the UI from suggesting a causal relationship between the two.
 
@@ -26,7 +27,7 @@ flowchart TB
     build --> files["out/ and versioned sw.js"]
   end
   files --> cache["Service worker and release cache"]
-  cache --> shell["Root shell · current route, language, lifecycle"]
+  cache --> shell["Root shell · current route, lifecycle"]
   shell --> player["Listen"]
   shell --> check["Check-in"]
   shell --> review["Review"]
@@ -48,8 +49,8 @@ flowchart TB
 
 | Module | Owns | Must stay outside |
 |---|---|---|
-| `src/app/layout.tsx`, `page.tsx` | Static metadata, bundled Noto Sans Malayalam, one client shell, hash changes, language, focus, availability and active session | Browser APIs at build time, audio sample data in React state |
-| `src/content/approved-copy.json` | The supplied JSON verbatim, including the story ID, local audio path and bilingual copy | Unreviewed rewrites. Supplementary UI labels live in a separate typed dictionary. |
+| `src/app/layout.tsx`, `page.tsx` | Static metadata, local DM Sans, one client shell, hash changes, focus, availability and active session | Browser APIs at build time, audio sample data in React state |
+| `src/content/approved-copy.json` | Local audio path, English sample page and strip cue | Claims that the generated sound is narration. |
 | `src/views/` | Listen, CheckIn, Review, PrintKit and accessible control states | Scoring formulas, database calls scattered across buttons, sound scheduling |
 | `src/audio/` | Engine lifecycle, source preparation, trajectory, samples and meter smoothing | React, route parsing, scoring and storage |
 | `src/checkin/` | Stage E types, fixed band order, reducer, validation and summary as pure functions | Browser events, mutable global clocks or audio dependencies |
@@ -60,11 +61,11 @@ flowchart TB
 
 ## 3. App lifecycle and smoothness
 
-- **First render.** Static, meaningful Listen markup in Malayalam. Read the URL after mounting. Map only `#listen`, `#checkin`, `#review` and `#print`. Empty or invalid hashes land on Listen. Block active controls until the initial hash is resolved. Do not autoplay or open an audio context at startup.
+- **First render.** Static English Listen view. Start with moving sound selected and technical details closed. The central Play button becomes Stop in place. Menu opens the optional tools and stops playback. Read the URL after mounting. Map only `#listen`, `#checkin`, `#review` and `#print`. Empty or invalid hashes land on Listen. Block active controls until the initial hash is resolved. Do not autoplay or open an audio context at startup.
 - **Navigation.** Handle links, browser back/forward and direct hashes through one transition. Cancel the outgoing operation, invalidate pending work, stop sound, abort unfinished trials and remove timers/listeners before showing the next view. Move focus to its heading. Keep a completed run available across views.
 - **Race protection.** Give each playback request a generation number and each trial an attempt ID plus index. A fetch, decode, timer, end event or double tap carrying an old identity is ignored. An old database read must never overwrite a newer in-memory run. Test delayed responses explicitly.
-- **Interruptions.** On page hide, stop sound and abort incomplete tasks. On return, require an explicit restart. No background timeouts. A disruptive change to the target area's geometry aborts an active run. Ignore cosmetic viewport changes if the target stays put. A language change during the timed part cancels it with a clear restart message.
-- **Performance.** Reuse the decoded buffer, analyser sample arrays and graph. Update just SVG attributes and meter fills on drawing frames. React updates play status and mode on transitions. Close the drawing loop when hidden or stopped. Never make the whole page render at audio or animation frequency. Preload the local font and reserve space for the story, marker and meters.
+- **Interruptions.** On page hide, stop sound and abort incomplete tasks. On return, require an explicit restart. No background timeouts. A disruptive change to the target area's geometry aborts an active run. Ignore cosmetic viewport changes if the target stays put.
+- **Performance.** Reuse the decoded buffer, analyser sample arrays and graph. Update just SVG attributes and meter fills on drawing frames. React updates play status and mode on transitions. Close the drawing loop when hidden or stopped. Never make the whole page render at audio or animation frequency. Preload the local font and reserve space for the main button, marker and meters.
 - **Design targets to measure.** On a named demo phone and laptop, test warm playback feedback within 100 ms of a press, first sound within 300 ms once decoded, no overlapping sound through ten toggles, and no accumulating timers after ten route cycles. Measure first-load, warm and offline separately. Record actual numbers before using any performance claim.
 
 ## 4. Audio contract
@@ -99,7 +100,7 @@ Both analysers are terminal taps. A separate, exclusive ear check routes a brief
 ### Motion and interruption
 
 1. Pin the listener at (0, 0, 0), facing (0, 0, −1) with up (0, 1, 0). Position the source at unit radius using `distanceModel: 'inverse'`, `refDistance: 1` and `rolloffFactor: 1`. At Centre use (0, 0, −1). Check support for HRTF and automated position parameters before offering motion.
-2. Use one audio clock origin for the sweep. Keep the clip offset independent of sweep time. At entry ease from the current direction to +60°, then begin the timed glide. In each moving phase clamp progress u to [0, 1] and interpolate the angle with `u²(3 − 2u)`. Hold a constant angle between phases.
+2. Use one audio clock origin for the sweep. Keep the clip offset independent of sweep time. Play starts at +60° in moving mode. When changing from Centre during playback, ease to +60° before the timed glide. In each moving phase clamp progress u to [0, 1] and interpolate the angle with `u²(3 − 2u)`. Hold a constant angle between phases.
 3. Sample the angle every 10 ms including exact phase endpoints. Derive X and Z together and schedule [paired curves](https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/setValueCurveAtTime) with identical start times and durations, or use dense linear ramps through those same points. Interpolation approximates the unit circle. Test the maximum radius error between samples against 0.001. Do not chase X and Z independently with exponential targets.
 4. Schedule contiguous, non-overlapping segments ahead of playback on `AudioContext.currentTime`. Track the scheduled end to avoid duplicates. Refill before that boundary. If late, resume at the current phase without replaying missed segments. Draw the dot, angle and marker from the same trajectory and clock. Drawing frames never move the audio.
 5. For a mode or speed change, capture the current direction from the model at one audio timestamp. Cancel both axes together. Feature-detect [cancelAndHoldAtTime](https://developer.mozilla.org/en-US/docs/Web/API/AudioParam/cancelAndHoldAtTime). If unavailable, clear the owned position timelines with `cancelScheduledValues(0)` and explicitly seed both current values with `setValueAtTime` before scheduling the replacement. If an engine cannot safely replace active curves, select the linear-ramp implementation. Verify both paths in a browser.
@@ -173,16 +174,16 @@ Use a single serial queue for writes and clear operations. Guard selection again
 
 ## 7. Build gates and deliberate limits
 
-**Stage A · Content in parallel.** Use the approved Malayalam story and bilingual labels. Bundle `@fontsource/noto-sans-malayalam` locally in B. Prepare a permission-cleared mono recording with a fluent reader. Check the opening line, leading silence and audibility during the left hold. Compare the marked excerpt on paper and screen. The labelled tone can satisfy the engineering tests while this work continues.
+**Stage A · Content in parallel.** Bundle `@fontsource-variable/dm-sans` locally in B. The listener can use Play without a story, paper or setup. If narration is added, prepare a permission-cleared English mono recording. Check the opening line, leading silence and audibility during the left hold. Compare the marked excerpt on paper and screen. The labelled tone can satisfy the engineering tests while this work continues.
 
-**Stages B–F · Work at the repository root.** Finish each row before expanding scope. Use `src/app`, `src/views`, `src/audio`, `src/checkin`, `src/storage`, `src/content`, `public`, `scripts` and `tests`. Keep the manifest, icons and optional recording local. Build with `next build && node scripts/generate-sw.mjs` and preview with the locally installed `serve out -l 3000`. Separate unit tests from the Playwright release suite.
+**Stages B–F · Work at the repository root.** Finish each row before expanding scope. Use `src/app`, `src/views`, `src/audio`, `src/checkin`, `src/storage`, `src/content`, `public`, `scripts` and `tests`. Keep the manifest, icons and optional recording local. At Stage F append `node scripts/generate-sw.mjs` to the static build. Preview the export with `npm run preview`. Separate unit tests from the Playwright release suite.
 
 | Stage | Small implementation commits | Required evidence before advancing |
 |---|---|---|
-| B | Shell and approved copy, then hash routing and layout | Static build, refresh all hashes, keyboard and touch navigation, 320 px width, 200% zoom and projector layout |
-| C | Trajectory and mono fallback, then graph and transport, then indicators | Unit boundaries, 16 s mono silence, measured channel decay, stop during load, ten switches without doubled sound, human stereo and comfort check |
+| B | Shell and English controls, then hash routing and layout | Static build, refresh all hashes, keyboard and touch navigation, 320 px width, 200% zoom and projector layout |
+| C | Trajectory and mono fallback, then graph and transport, then indicators | Unit boundaries, 16 s mono buffer with 0.6 s pauses, measured channel decay, stop during load, ten switches without doubled sound, human stereo and comfort check |
 | D | Reducer and schedule, then visible activity | Practice excluded, exactly four outcomes, at-deadline tap, late timer, double tap, tab hide and resize abort tests |
-| E | Storage and consent, then summary and CSV, then print | Verify the Stage E fixture, all timeouts, A/B selection, failed writes and deletes, export and a single grayscale A4 sheet with unclipped Malayalam and cut guides. |
+| E | Storage and consent, then summary and CSV, then print | Verify the Stage E fixture, all timeouts, A/B selection, failed writes and deletes, export and a single grayscale A4 sheet with unclipped English text and cut guides. |
 | F | Worker and readiness, then browser tests and rehearsal | Production preview, prime, go offline, reload all views, play, complete and save, reload same ID, export, clear and verify after reload. Repeat without consent, with storage blocked and with the server stopped. |
 
 ### Device checks

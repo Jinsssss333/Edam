@@ -1,9 +1,11 @@
 # Edam · The judge walkthrough
 
+**Current demo** — Show Play, Stop, the headphone check and the live audio panel. Use the test-tone wording. Check-in and Review are preview screens. The paper example is on screen. Skip claims about saved runs, printing, offline use or clinical effects until verified.
+
 **Rehearse the three-minute version first.** Use four minutes if offered. The fifth minute buys a closer look at the evidence, a real interaction and the technical work. Keep the product identical for all three versions.
 
 **One sentence**  
-Edam pairs a moving Malayalam voice with a paper marker for people who sometimes miss the left edge of a page after a stroke.
+Edam lets people who miss things on their left after a stroke follow a sound from right to left with one tap. The matching paper marker is optional.
 
 **One question to remember**  
 “Where does the next line begin?”
@@ -15,7 +17,7 @@ Use this script after the build. Replace every bracket with verified details. If
 - Bring a printed page of the same story with the left marker loose, a spare strip, tested wired stereo earphones, compatible adapter, spare tips, charged laptop and a phone with its own offline copy. Make the line large enough for the room.
 - Connect the projector and use **Check L / R ears** at a comfortable volume. In the production release, press **Play** once to prepare the source. Check the source-specific offline status, press **Stop**, disconnect and verify playback again. If readiness is unverified, skip the offline claim and reload. Keep browser zoom readable and silence notifications.
 - Have a consenting listener ready if possible. Let them decline. Never spend the opening passing around earphones. The whole room sees the moving source and actual signal meters.
-- Prepare three slides, one app window and one backup recording. Select **Centre** and open **How sound moves**. Verify whether the source is the story or test tone. Start with a clean review and no invented records. Keep the cursor on Play. Avoid logins, Wi-Fi setup and typing on stage.
+- Prepare three slides, one app window and one backup recording. Open **How sound moves** and select **Centre** for the comparison. Normal playback defaults to moving sound. Verify whether the source is the story or test tone. Start with a clean review and no invented records. Keep the cursor on Play. Avoid logins, Wi-Fi setup and typing on stage.
 - Record a short, captioned backup from the working release ahead of time. Show the disconnected network, Play, motion, check-in, saved result and strip. Label a replay as a recording.
 
 ## Cue sheet
@@ -46,7 +48,7 @@ Use this script after the build. Replace every bracket with verified details. If
 
 **If there was no interview or retest**, use this version instead.
 
-> My starting assumption is that a familiar story might be easier to return to than a separate exercise. I haven't tested that with the intended readers yet. That's why the listening experience stands on its own, and the tap activity is optional.
+> My starting assumption is that listening with a single tap may be easier to start than an exercise with instructions. I haven't tested that with the intended readers yet. That's why the listening experience stands on its own, and the tap activity is optional.
 
 ### 3 · Let them hear it
 
@@ -54,7 +56,7 @@ Use this script after the build. Replace every bracket with verified details. If
 
 **Test-tone fallback** — If the recording is missing, replace the narration lines below with “This device is generating a test sound. Listen to its direction and watch both signal bars fall during a pause.” Show the printed story as a sample. Omit any claim that the audience heard the story.
 
-> Listen to where this Malayalam voice starts. Now follow where it goes.
+> Listen to where this voice starts. Now follow where it goes.
 
 *Stay quiet for the sweep.*
 
@@ -64,7 +66,7 @@ Use this script after the build. Replace every bracket with verified details. If
 
 ### 4 · Show the evidence trail
 
-**Do** — Open **Check-in**, use **Try one practice tap** and tap the practice circle. Use your own run for the demo. For the longer slots, turn on **Save this run on this device** before **Start four taps**. Leave saving off for a volunteer unless they explicitly agree. Complete four trials and choose **Review this run**. Read one actual result. Do not wait for a better result.
+**Do** — Open **Menu** → **Check-in**, use **Try one practice tap** and tap the practice circle. Use your own run for the demo. For the longer slots, turn on **Save this run on this device** before **Start four taps**. Leave saving off for a volunteer unless they explicitly agree. Complete four trials and choose **Review this run**. Read one actual result. Do not wait for a better result.
 
 > This is a separate, quiet check-in. Four circles appear, one at a time. Each tap or timeout becomes a local record. Here, [read one actual result]. A tap depends on attention, movement and the device. I can show you the interaction. I can't infer recovery from it.
 
@@ -72,7 +74,7 @@ Use this script after the build. Replace every bracket with verified details. If
 
 ### 5 · Make the handoff physical
 
-**Do** — Open **Paper strip**, point to the first line and put the device down. Align the pre-cut strip on the left of the page and trace back to the beginning of the next line. Skip the print dialog. With test audio, say “Here is the sample page” instead of referring to a story the panel heard.
+**Do** — Open **Menu** → **Paper strip**, point to the first line and put the device down. Align the pre-cut strip on the left of the page and trace back to the beginning of the next line. Skip the print dialog. With test audio, say “Here is the sample page” instead of referring to a story the panel heard.
 
 > Here's the same story on paper. The marker you just saw on screen fits beside the first word. The family can move it to tomorrow's newspaper. If the reader prefers the strip on its own, that's a useful outcome too.
 
@@ -100,7 +102,7 @@ Treat these as inserts into the same six beats. Use only material you actually h
 ## Three slides and one reserve
 
 **Slide 1 · “Where does the next line begin?”**  
-One large, unmasked excerpt of the story. Small caption identifying a Malayalam reader with post-stroke left inattention. No prevalence statistic is needed.
+One large, unmasked excerpt of the story. Small caption identifying a reader with post-stroke left inattention. No prevalence statistic is needed.
 
 **Slide 2 · “What changed when someone tried it?”**  
 Use one consented quote or clearly described observation, the role of the person, the design before and after, and one retest outcome. With no user evidence, title it “What we still need to test” and name the assumption.
@@ -111,7 +113,7 @@ The marked page, a proposed OT review, the builder as maintainer and the ask for
 **Reserve · “What runs on the device?”**  
 Use the diagram in the [architecture guide](EDAM-ARCHITECTURE.md). Show just two paths on the slide. Keep the sources in presenter notes.
 
-    Local Malayalam recording → HRTF panner → headphones + channel meters
+    Local sound → HRTF panner → headphones + channel meters
     Optional taps → completed run → IndexedDB → local review
 
 ## Fieldwork and evidence
@@ -134,7 +136,7 @@ For follow-up, ask a local occupational therapy team to review the routine befor
 | What did a real person try? | Report their role, task, number of attempts, help needed, feedback and any retest. Peers can test operation. They cannot establish clinical effects. |
 | Who takes responsibility next? | The builder owns fixes and the release. A potential OT host would review the task. Funding and site participation still need agreement. |
 
-**Eight lenses to check before presenting** — context through an offline reload, ability through reachable controls, language through reviewed Malayalam, cost through a local quote, dignity through choice and deletion, motivation through voluntary reuse, ecosystem through family and OT roles, sustainability through a named maintainer and replacement plan.
+**Eight lenses to check before presenting** — context through an offline reload, ability through reachable controls, language through plain English controls, cost through a local quote, dignity through choice and deletion, motivation through voluntary reuse, ecosystem through family and OT roles, sustainability through a named maintainer and replacement plan.
 
 ## Questions a judge may ask
 
@@ -142,7 +144,7 @@ For follow-up, ask a local occupational therapy team to review the routine befor
 “They should be able to choose that. The sound adds a directional cue during a story. Whether that adds enough value to keep is the first thing I'd test against paper alone.”
 
 **“How is this different from Neglect Radio?”**  
-“The moving-audio technique has published precedent. My contribution is the Malayalam reading routine, the matching paper cue and a local record a person can inspect. The combination needs its own evaluation.” [Neglect Radio study](https://www.jmir.org/2025/1/e82442/)
+“The moving-audio technique has published precedent. My contribution is the one-tap listening routine, the matching paper cue and a local record a person can inspect. The combination needs its own evaluation.” [Neglect Radio study](https://www.jmir.org/2025/1/e82442/)
 
 **“What does HRTF do that a volume slider doesn't?”**  
 “A volume pan changes the balance between two channels. A head-related transfer function models how sound arriving from a direction reaches each ear, including timing and frequency differences. These are general filters. The experience can vary by listener.” [Web Audio spatialisation](https://developer.mozilla.org/en-US/docs/Web/API/PannerNode)
@@ -176,6 +178,6 @@ Use only the true version. “I used Manus for [specific draft or research task]
 | Listener hears no motion | Check output once, then move on | “The effect isn't clear on this setup. That's a limitation we need to account for.” |
 | App fails to open | Use the local captioned recording and live paper | “This is a recording from my working build. Here's the physical output.” |
 | Saving fails | Keep the current summary on screen | “This run is visible in memory. I can't demonstrate persistence here.” |
-| Asked to finish immediately | Place the strip and close | “Edam carries the same left-edge cue from a Malayalam story onto the page. My next test is whether readers choose to use it again.” |
+| Asked to finish immediately | Place the strip and close | “Edam carries the same left-edge cue from sound onto the page. My next test is whether readers choose to use it again.” |
 
 **Rehearsal pass condition** — run once with a listener, once with nobody wearing earphones and once with the backup recording. Each time, finish with the page in hand and the next question clear.
