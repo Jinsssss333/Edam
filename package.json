@@ -7,6 +7,7 @@
     "build": "next build",
     "preview": "serve out -l tcp://127.0.0.1:3000 --no-clipboard --no-port-switching",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/trajectory.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -22,6 +23,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "serve": "14.2.8",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
   }
 }
