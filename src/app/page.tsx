@@ -16,6 +16,7 @@ const routes = [
 
 export default function Page() {
   const [route, setRoute] = useState<(typeof routes)[number] | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLElement>(null);
   const current = route ?? routes[0];
@@ -44,10 +45,13 @@ export default function Page() {
     <div className={current.id === "listen" ? "home" : "inner"} inert={!route}>
       <header>
         <a className="brand" href="#listen"><span aria-hidden="true" />Edam</a>
-        <button className="pill" onClick={() => menu.current?.showModal()} aria-haspopup="dialog">
+        <button className="pill" onClick={() => {
+          setMenuOpen(true);
+          menu.current?.showModal();
+        }} aria-haspopup="dialog">
           <Menu /> Menu
         </button>
-        <dialog ref={menu} aria-label="Menu" onClick={e => {
+        <dialog ref={menu} aria-label="Menu" onClose={() => setMenuOpen(false)} onClick={e => {
           if (e.target === e.currentTarget) menu.current?.close();
         }}>
           <div className="dialog-body">
@@ -64,7 +68,7 @@ export default function Page() {
           </div>
         </dialog>
       </header>
-      <main ref={main}><View /></main>
+      <main ref={main}><View menuOpen={menuOpen} /></main>
     </div>
   );
 }
