@@ -15,6 +15,9 @@ export function Listen({ menuOpen,onSource }: { menuOpen: boolean;onSource:(sour
   const [volume, setVolume] = useState(80);
   const [reduce, setReduce] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const captionsFile = useRef<HTMLInputElement>(null);
+  const caption = useRef<HTMLParagraphElement>(null);
+  const [captionNotice,setCaptionNotice] = useState("");
   const player = useRef<Player | null>(null);
   useEffect(()=>onSource(source),[onSource,source]);
   const dot = useRef<SVGCircleElement>(null);
@@ -35,7 +38,8 @@ export function Listen({ menuOpen,onSource }: { menuOpen: boolean;onSource:(sour
     const engine = new Player(true, 8, (next, media) => {
       setStatus(next);
       setSource(media);
-    }, (degrees, l, r) => {
+    }, (degrees, l, r, phrase) => {
+      if (caption.current && caption.current.textContent!==phrase) caption.current.textContent=phrase;
       const radians = degrees * Math.PI / 180;
       marker.current?.classList.toggle("active", atLeft(degrees));
       dot.current?.setAttribute("cx", String(150 + 127 * Math.sin(radians)));
@@ -81,10 +85,6 @@ export function Listen({ menuOpen,onSource }: { menuOpen: boolean;onSource:(sour
       <span className="edge" ref={marker} aria-hidden="true" />
       <div className="player">
         <h1 className="sr-only" tabIndex={-1}>Follow the sound</h1>
-        <div className="sample">
-          <h2 className="eyebrow">Sample reading <small>Left-edge aligned</small></h2>
-          <p>{story.excerpt.slice(0,2).join(" ")}</p>
-        </div>
         <div className="controls">
           <button className="play" onClick={() => active ? player.current?.stop() : player.current?.play()}>
             {active ? <Square fill="currentColor" /> : <Play fill="currentColor" />}
@@ -94,12 +94,8 @@ export function Listen({ menuOpen,onSource }: { menuOpen: boolean;onSource:(sour
             onClick={() => status === "paused" ? player.current?.play() : player.current?.pause()}>
             {status === "paused" ? <><Play fill="currentColor"/>Resume</> : <><Pause fill="currentColor"/>Pause</>}
           </button>
-          <span className="player-status" role="status">
-            {status==="error" ? "Audio unavailable. Try again." : status==="loading" ? "Preparing sound…" :
-              source==="local" ? "Local recording · mono" : test ? "Built-in test tone" : source==="story" ? story.title : ""}
-            {status==="paused" && " · Paused"}
-          </span>
         </div>
+        <p className="caption" ref={caption} hidden={status!=="playing"} />
       </div>
       <section className="settings card">
         <h2 className="eyebrow">Audio Controls</h2>
@@ -130,14 +126,38 @@ export function Listen({ menuOpen,onSource }: { menuOpen: boolean;onSource:(sour
           }} />
         </label>
         <div className="load">
+        <span className={status==="error" || status==="loading" ? "player-status" : "player-status sr-only"} role="status">
+          {status==="error" ? "Audio unavailable. Try a different file or retry playback." : status==="loading" ? "Preparing sound…" :
+            source==="local" ? "Local recording · mono" : test ? "Built-in test tone" : source==="story" ? story.title : ""}
+        </span>
         <input type="file" accept="audio/*" hidden ref={file} onChange={e=>{
           const chosen = e.target.files?.[0];
-          if (chosen) void player.current?.useFile(chosen);
+          if (chosen) {
+            setCaptionNotice("");
+            void player.current?.useFile(chosen);
+          }
           e.target.value = "";
         }} />
-        {source === "local" ?
-          <button className="pill" onClick={()=>player.current?.retryRecording()}>Play default audio</button> :
-          <button className="pill" onClick={()=>file.current?.click()}>Load local audio (mono downmix)</button>}
+        <button className="pill" onClick={()=>file.current?.click()}>
+          {source==="local" ? "Replace local audio" : "Load local audio (mono downmix)"}
+        </button>
+        {source==="local" && <>
+          <input type="file" accept=".txt,.srt,.vtt" ref={captionsFile} hidden onChange={async e=>{
+            const chosen=e.target.files?.[0];
+            e.target.value="";
+            if(!chosen) return;
+            try {
+              if(await player.current?.attachCaptions(chosen)){
+                setCaptionNotice(/\.txt$/i.test(chosen.name)?"Text loaded · estimated timing":"Timed captions loaded");
+              }
+            } catch {
+              setCaptionNotice("Could not load captions. Choose a TXT, SRT or VTT file.");
+            }
+          }}/>
+          <button className="pill" onClick={()=>captionsFile.current?.click()}>Load captions (TXT, SRT, VTT)</button>
+          {captionNotice && <small role="status">{captionNotice}</small>}
+          <button className="pill" onClick={()=>player.current?.retryRecording()}>Play default audio</button>
+        </>}
         </div>
       </section>
       <div className="drawer">

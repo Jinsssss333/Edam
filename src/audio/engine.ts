@@ -2,6 +2,7 @@ import { story } from "../content/approved-copy.json";
 import { meter } from "./levels";
 import { coordinates, transition, type Cycle } from "./trajectory";
 import { testTone } from "./tone";
+import { captionAt, parseCaptions, storyCues, type Cue } from "./captions";
 
 export type Playback = "idle" | "loading" | "playing" | "paused" | "ended" | "left" | "right" | "error";
 export type Source = "story" | "missing" | "network" | "invalid" | "local";
@@ -50,6 +51,16 @@ export class Player {
   private status: Playback = "idle";
   private source?: Source;
   private volume = 0.8;
+  private localCues: Cue[] = [];
+
+  async attachCaptions(file:File) {
+    const clip=this.clip;
+    if (this.source!=="local" || !clip) return;
+    const contents=await file.text();
+    if (this.clip!==clip) return;
+    this.localCues=parseCaptions(file.name,contents,clip.duration);
+    return true;
+  }
 
   setVolume(value: number) {
     this.volume = value;
@@ -75,6 +86,7 @@ export class Player {
         for (let i = 0; i < samples.length; i++) out[i] += samples[i] / buffer.numberOfChannels;
       }
       this.clip = mono;
+      this.localCues = [];
       this.source = "local";
       this.set("idle");
     } catch {
@@ -85,7 +97,7 @@ export class Player {
   constructor(
     private moving: boolean, private cycle: Cycle,
     private update: (status: Playback, source?: Source) => void,
-    private draw: (angle: number, left: number, right: number) => void,
+    private draw: (angle: number, left: number, right: number, caption:string) => void,
   ) {}
 
   private set(status: Playback) {
@@ -135,7 +147,11 @@ export class Player {
   private paint = () => {
     if (!this.audio || !this.node) return;
     const {ctx, left, right} = this.audio;
-    this.draw(this.status === "playing" ? this.angle(ctx.currentTime) : 0, left(), right());
+    const now = ctx.currentTime;
+    const playing = this.status === "playing";
+    const cues = this.source==="story" ? storyCues : this.source==="local" ? this.localCues : [];
+    this.draw(playing ? this.angle(now) : 0, left(), right(),
+      playing ? captionAt(cues, this.offset + now - this.start) : "");
     this.frame = requestAnimationFrame(this.paint);
   };
 
@@ -172,6 +188,7 @@ export class Player {
   retryRecording() {
     this.clip = undefined;
     this.source = undefined;
+    this.localCues = [];
     return this.play();
   }
 
@@ -267,7 +284,7 @@ export class Player {
       master.gain.setValueAtTime(0, ctx.currentTime);
       this.anchor(ctx.currentTime, 0);
     }
-    this.draw(0, 0, 0);
+    this.draw(0, 0, 0, "");
   }
 
   stop() {
