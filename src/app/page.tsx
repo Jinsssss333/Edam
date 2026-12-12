@@ -1,0 +1,70 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { CircleDot, ClipboardList, Headphones, Menu, ScrollText, X } from "lucide-react";
+import { Listen } from "../views/Listen";
+import { CheckIn } from "../views/CheckIn";
+import { Review } from "../views/Review";
+import { PrintKit } from "../views/PrintKit";
+
+const routes = [
+  { id: "listen", title: "Listen", Icon: Headphones, View: Listen },
+  { id: "checkin", title: "Check-in", Icon: CircleDot, View: CheckIn },
+  { id: "review", title: "Review", Icon: ClipboardList, View: Review },
+  { id: "print", title: "Paper strip", Icon: ScrollText, View: PrintKit },
+] as const;
+
+export default function Page() {
+  const [route, setRoute] = useState<(typeof routes)[number] | null>(null);
+  const menu = useRef<HTMLDialogElement>(null);
+  const main = useRef<HTMLElement>(null);
+  const current = route ?? routes[0];
+  const { View } = current;
+
+  useEffect(() => {
+    const sync = () => {
+      const match = routes.find(({ id }) => location.hash === "#" + id);
+      if (!match) history.replaceState(history.state, "", "#listen");
+      menu.current?.close();
+      setRoute(match ?? routes[0]);
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  useEffect(() => {
+    if (!route) return;
+    document.title = route.title + " · Edam";
+    main.current?.querySelector("h1")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [route]);
+
+  return (
+    <div className={current.id === "listen" ? "home" : "inner"} inert={!route}>
+      <header>
+        <a className="brand" href="#listen"><span aria-hidden="true" />Edam</a>
+        <button className="pill" onClick={() => menu.current?.showModal()} aria-haspopup="dialog">
+          <Menu /> Menu
+        </button>
+        <dialog ref={menu} aria-label="Menu" onClick={e => {
+          if (e.target === e.currentTarget) menu.current?.close();
+        }}>
+          <div className="dialog-body">
+            <div className="dialog-title">
+              <h2>Menu</h2>
+              <button aria-label="Close menu" onClick={() => menu.current?.close()}><X /></button>
+            </div>
+            <nav aria-label="Main">
+              {routes.map(({id, title, Icon}) =>
+                <a key={id} href={"#" + id} aria-current={current.id === id ? "page" : undefined}
+                  onClick={() => menu.current?.close()}><Icon />{title}</a>
+              )}
+            </nav>
+          </div>
+        </dialog>
+      </header>
+      <main ref={main}><View /></main>
+    </div>
+  );
+}

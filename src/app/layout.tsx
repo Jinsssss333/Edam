@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import "@fontsource-variable/dm-sans";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Listen · Edam",
+  description: "A simple headphone player for spatial sound.",
+  icons: { icon: "/icons/edam.svg" },
+};
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
