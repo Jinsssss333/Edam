@@ -102,26 +102,4 @@ Use the review as an audit of the interaction. If the judge taps all four, show 
 
 **Physical demonstration** — carry a pre-cut spare. Place it beside “ജെട്ടിയിൽ ആദ്യത്തെ ബോട്ട് എത്തി.” Move to the next line, then close the laptop. Do not make the audience wait for a printer.
 
-## 5. Four-minute presentation plan
-
-| Window | Action | What the panel can judge |
-|---|---|---|
-| 0:00–0:25 | Hold up the unmarked page and ask “Where does the next line begin?” | A specific everyday reading challenge |
-| 0:25–1:00 | Show a genuine observation and one design change, or explicitly name an untested assumption | Whose input mattered and what still needs validation |
-| 1:00–1:50 | Show offline status. Play centred, change to motion, stay quiet through a sweep, show meters and stop | Audible processing and a visible explanation for everyone else |
-| 1:50–2:35 | Use your own taps with save enabled. Open Review, point out the ID and reload offline to recover it | Fresh data, a working local database and genuine offline routing |
-| 2:35–3:05 | Open Paper strip and align the real strip beside the same story | Continuity from digital cue to everyday use |
-| 3:05–3:45 | Name the maintainer, propose OT review and ask which option people would choose again | Adoption, responsibility and a testable next question |
-| 3:45–4:00 | Leave the page visible and invite questions | Margin for handoff or a slow reload |
-
-**Three minutes** — skip the reload, trial details and downloads. Keep the live tap, honest result and physical handoff. **Five minutes** — repeat the centred/moving comparison, expand trial details, let a judge place the strip and explain one verified design iteration. Use the [full pitch guide](EDAM-PITCH.md) for exact timings.
-
-## 6. Decisions that keep the demo credible
-
-- No audio from the projector? Use the prepared device and explain the measured bars. Do not turn up the volume to compensate for room noise.
-- No MP3? Demonstrate the labelled signal and paper separately. A reviewed voice recording is the highest-value remaining content asset.
-- No persisted run? Show Session only. Skip the reload. Never present a previous volunteer's record as the current result.
-- No connectivity? Reopen a previously primed origin. If only a local server works, describe it as a local demo.
-- No tested user observation? State the assumption and the next usability question. Never invent a quote or improvement.
-
-**Leave out of the core demo** — accounts, a sign-up funnel, clinical trends, adaptive scores, comparative research mode, live AI, another condition, or another dashboard. The existing paper strip can gain illustrated instructions later if observed placement errors justify them and the idea is approved.
+For timing, fallback lines and the physical handoff, use the [pitch guide](EDAM-PITCH.md).

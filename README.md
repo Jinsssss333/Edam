@@ -6,10 +6,9 @@ Edam explores a simple reading task for someone with left spatial inattention af
 
 ## Start here
 
-1. [Architecture decisions](docs/EDAM-ARCHITECTURE.md) — runtime boundaries, clocks, consent, local database, offline releases and verification gates.
-2. [Screen and button walkthrough](docs/EDAM-WEB-WORKFLOW.md) — the four views, accessibility, controls, states and live demonstration.
-3. [Build plan](docs/EDAM-BUILD-PLAN.md) — original evidence, implementation stages, run types, fieldwork and scope.
-4. [Pitch and Q&A](docs/EDAM-PITCH.md) — three, four and five-minute presentation variants.
+1. [Architecture and build order](docs/EDAM-ARCHITECTURE.md) — runtime boundaries, audio scheduling, run types, consent, storage and release checks.
+2. [Screen and button walkthrough](docs/EDAM-WEB-WORKFLOW.md) — the four views, accessibility, controls and states.
+3. [Pitch and Q&A](docs/EDAM-PITCH.md) — evidence, fieldwork and three, four and five-minute presentations.
 
 ## Implementation contract
 

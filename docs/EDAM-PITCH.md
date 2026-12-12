@@ -15,7 +15,7 @@ Use this script after the build. Replace every bracket with verified details. If
 - Bring a printed page of the same story with the left marker loose, a spare strip, tested wired stereo earphones, compatible adapter, spare tips, charged laptop and a phone with its own offline copy. Make the line large enough for the room.
 - Open the release, run the stereo check **after** connecting the projector, then disconnect the network. Keep browser zoom readable and silence notifications. Turn off system mono only with the device owner's permission. Keep output comfortable.
 - Have a consenting listener ready if possible. Let them decline. Never spend the opening passing around earphones. The whole room sees the moving source and actual signal meters.
-- Prepare three slides, one app window and one backup recording. Preselect the story, centre mode and presenter view. Start with a clean review and no invented records. Keep the cursor on Play. Avoid logins, Wi-Fi setup and typing on stage.
+- Prepare three slides, one app window and one backup recording. Select **Centre** and open **How sound moves**. Verify whether the source is the story or test tone. Start with a clean review and no invented records. Keep the cursor on Play. Avoid logins, Wi-Fi setup and typing on stage.
 - Record a short, captioned backup from the working release ahead of time. Show the disconnected network, Play, motion, check-in, saved result and strip. Label a replay as a recording.
 
 ## Cue sheet
@@ -50,7 +50,9 @@ Use this script after the build. Replace every bracket with verified details. If
 
 ### 3 · Let them hear it
 
-**Do** — Switch to the player. Indicate that networking is off. Press Play in centre mode. Let two seconds of narration pass. Select Motion. Allow one uninterrupted eight-second cycle. Point to the edge when the sound reaches the left. Stop.
+**Do** — Switch to the player. Indicate that networking is off. Press Play in **Centre** mode. Let two seconds of narration pass. Select **Move right to left**. Allow one uninterrupted eight-second cycle. Point to the edge when the sound reaches the left. Stop.
+
+**Test-tone fallback** — If the recording is missing, replace the narration lines below with “This device is generating a test sound. Listen to its direction and watch both signal bars fall during a pause.” Show the printed story as a sample. Omit any claim that the audience heard the story.
 
 > Listen to where this Malayalam voice starts. Now follow where it goes.
 
@@ -107,10 +109,20 @@ Use one consented quote or clearly described observation, the role of the person
 The marked page, a proposed OT review, the builder as maintainer and the ask for an introduction. Keep unconfirmed logos and government endorsements off the slide.
 
 **Reserve · “What runs on the device?”**  
-Use the diagram in the [implementation plan](EDAM-BUILD-PLAN.md). Show just two paths on the slide. Keep the sources in presenter notes.
+Use the diagram in the [architecture guide](EDAM-ARCHITECTURE.md). Show just two paths on the slide. Keep the sources in presenter notes.
 
     Local Malayalam recording → HRTF panner → headphones + channel meters
     Optional taps → completed run → IndexedDB → local review
+
+## Fieldwork and evidence
+
+Ask a reader to place the strip without coaching, then start and stop the player. Before showing the arc, ask where the sound ended. Ask a caregiver or occupational therapist about the last time reading was difficult at home and what made a tool inconvenient. Record the person's role, permission to quote, task, help needed, unexpected observation, change and retest. Keep identifying information out of the pitch.
+
+- [NICE NG236, recommendations 1.5.3–4](https://www.nice.org.uk/guidance/ng236/chapter/Recommendations) gives coloured page-edge cues as an example for visual inattention.
+- [Neglect Radio, JMIR 2025](https://www.jmir.org/2025/1/e82442/) studied sound realism and usability in healthy volunteers. It did not establish recovery in stroke survivors.
+- [Geiser et al., matched inpatient study](https://pubmed.ncbi.nlm.nih.gov/40085736/) examined moving sound alongside care. The non-randomised study did not test Edam or its home routine.
+
+For follow-up, ask a local occupational therapy team to review the routine before proposing a consented pilot. Track voluntary reuse on another day, help needed and whether readers choose audio, paper or both. These are usability and adoption questions.
 
 ## What the judging notes are really asking
 
@@ -151,7 +163,7 @@ Use the diagram in the [implementation plan](EDAM-BUILD-PLAN.md). Show just two 
 Use only the true version. “I used Manus for [specific draft or research task]. I checked [source or language issue], changed [detail] and used [asset] here.” If unused, say so and describe the actual tools. Don't imply live AI powers the audio.
 
 **“What will it cost?”**  
-“The prototype assumes access to a compatible device. The remaining costs are stereo earphones or an adapter if needed, printing, setup and maintenance.” Use a dated local quote if available. The ₹200 and ₹5 figures in the strategy are planning assumptions.
+“The prototype assumes access to a compatible device. The remaining costs are stereo earphones or an adapter if needed, printing, setup and maintenance.” Quote prices only when you have a dated local source.
 
 **“What would make you stop building the audio feature?”**  
 “If people repeatedly prefer the strip, find the motion uncomfortable or need more help than it saves, I would simplify the product around the choice they actually make.”
