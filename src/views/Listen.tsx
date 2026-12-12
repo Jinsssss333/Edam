@@ -18,12 +18,16 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
   const marker = useRef<HTMLSpanElement>(null);
   const left = useRef<HTMLMeterElement>(null);
   const right = useRef<HTMLMeterElement>(null);
+  const leftDb = useRef<HTMLSpanElement>(null);
+  const rightDb = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (menuOpen) player.current?.stop();
   }, [menuOpen]);
 
   useEffect(() => {
+    let lastReading = 0;
+    const db = (value: number) => value > 0 ? (20 * Math.log10(value)).toFixed(1) + " dB" : "−∞ dB";
     const engine = new Player(true, 8, (next, media) => {
       setStatus(next);
       setSource(media);
@@ -36,6 +40,12 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
         Math.round(Math.abs(degrees)) + "° " + (degrees < 0 ? "left" : "right");
       if (left.current) left.current.value = l;
       if (right.current) right.current.value = r;
+      const now = performance.now();
+      if (now - lastReading >= 100 || (!l && !r)) {
+        if (leftDb.current) leftDb.current.textContent = db(l);
+        if (rightDb.current) rightDb.current.textContent = db(r);
+        lastReading = now;
+      }
     });
     player.current = engine;
     const stop = () => engine.stop();
@@ -67,7 +77,7 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
       <span className="edge" ref={marker} aria-hidden="true" />
       <div className="player">
         <h1 tabIndex={-1}>Follow the sound</h1>
-        <p className="instruction"><Headphones /> {moving ? "Put on your headphones" : "Centre sound selected"}</p>
+        <p className="instruction"><Headphones />{moving ? "With headphones, listen as the sound moves from right to left." : "The sound stays in the centre."}</p>
         <div className="controls">
           <button className="play" onClick={() => active ? player.current?.stop() : player.current?.play()}>
             {active ? <Square fill="currentColor" /> : <Play className="triangle" fill="currentColor" />}
@@ -112,9 +122,9 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
           <circle cx="150" cy="19" r="10" fill="#ffb94d" stroke="#173635" strokeWidth="3" ref={dot} />
           <text x="18" y="89">L</text><text x="272" y="89">R</text>
         </svg>
-        <div className="readout">L/R signal</div>
-        <label>L<meter ref={left} min={0} max={0.12} value={0} aria-label="Left signal" /></label>
-        <label>R<meter ref={right} min={0} max={0.12} value={0} aria-label="Right signal" /></label>
+        <div className="readout">L/R signal <small>RMS · dBFS</small></div>
+        <label>L<meter ref={left} min={0} max={0.12} value={0} aria-label="Left signal" /><span className="level" ref={leftDb}>−∞ dB</span></label>
+        <label>R<meter ref={right} min={0} max={0.12} value={0} aria-label="Right signal" /><span className="level" ref={rightDb}>−∞ dB</span></label>
         {test && <>
           <p className="source-note">{reasons[source]}. Built-in test tone (drop public/audio/kochi-boat-mono.mp3 to replace)</p>
           <button className="pill" onClick={() => player.current?.retryRecording()}>Retry recording</button>

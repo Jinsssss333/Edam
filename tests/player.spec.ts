@@ -66,6 +66,7 @@ test("first tap renders a real stereo sweep, silence, pause and stop", async ({p
   await page.getByRole("button", {name: "Play", exact:true}).click();
   await expect(page.locator(".player-status")).toHaveText("Built-in test tone");
   await page.getByRole("button", {name: "How sound moves"}).click();
+  await expect(page.locator(".level").first()).toHaveText(/^-\d+\.\d dB$/);
   const samples = await page.evaluate(async () => {
     const [l,r] = document.querySelectorAll("meter");
     const values: number[][] = [];
@@ -80,6 +81,7 @@ test("first tap renders a real stereo sweep, silence, pause and stop", async ({p
   expect(samples.some(([l,r])=>l > .001 && l > 1.2*r)).toBe(true);
   expect(samples.some(([l,r])=>l === 0 && r === 0)).toBe(true);
   await page.getByRole("button", {name:"Pause"}).click();
+  await expect(page.locator(".level")).toHaveText(["−∞ dB", "−∞ dB"]);
   const levels = () => page.locator("meter").evaluateAll(nodes => nodes.map(m=>(m as HTMLMeterElement).value));
   expect(await levels()).toEqual([0,0]);
   await page.getByRole("button", {name:"Resume"}).click();
