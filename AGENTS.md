@@ -2,7 +2,7 @@
 
 Read `docs/EDAM-ARCHITECTURE.md` (including the build gates and Stage E schema), `docs/EDAM-WEB-WORKFLOW.md` and `docs/EDAM-PITCH.md` before writing code. Work directly in the repository root.
 
-Stage A supplies approved copy and media requirements. Use the supplied bilingual JSON verbatim and bundle the licensed Malayalam font in B. Recording and fieldwork can proceed in parallel. The labelled test tone supports development without the MP3. Only demonstrate narration after verifying the recording.
+English only. Open directly on a single large Play button. Keep the moving sound usable without reading, a settings visit, a check-in or a caregiver. Keep technical details and secondary tools optional. Use the local English copy and font. The labelled test tone supports development without the MP3. Only demonstrate narration after verifying the recording.
 
 Follow Stages B through F in strict dependency order and do not expand scope while a prior exit check fails.
 

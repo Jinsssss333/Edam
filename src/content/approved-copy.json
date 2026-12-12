@@ -1,0 +1,19 @@
+{
+  "story": {
+    "id": "kochi-boat-v1",
+    "audioSrc": "/audio/kochi-boat-mono.mp3",
+    "channelCountExpected": 1,
+    "title": "The First Boat",
+    "excerpt": [
+      "At the jetty, the first boat arrived.",
+      "A gentle morning breeze stirred the water.",
+      "One by one, people stepped aboard with newspapers in their hands.",
+      "The smell of hot tea drifted down to the jetty.",
+      "As the boat set off, the palms on the shore slipped slowly away."
+    ]
+  },
+  "strip": {
+    "cue": "Start here · Look left until you see the bar",
+    "placement": "Place this bar along the left edge of your page."
+  }
+}
