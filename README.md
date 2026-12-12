@@ -2,7 +2,9 @@
 
 Edam is an English, sound-first prototype for exploring spatial attention after stroke. Put on stereo headphones and press **Play**. The sound moves from right to left. Press the same button to **Stop**. No reading or check-in is required.
 
-**Working now** — playback, pause and resume, independent left/right headphone checks, the optional **How sound moves** panel, two sweep speeds and actual stereo signal levels. The player uses a labelled, locally generated tone when no mono recording is available. Check-in, Review and Paper strip are previews. Saving, printable output and service-worker offline installation are pending.
+**Working now** — the Gemini layout connects to spatial playback, ear checks, measured channel levels, local audio import, a quiet four-target check-in, opt-in IndexedDB storage, CSV export and a printable A4 marker. The production build caches the app for offline use. Play once and verify the source-specific readiness badge before disconnecting. Human headphone comfort and user evaluation remain open.
+
+**Rehearsal** — use the [live walkthrough and three-minute video edit](docs/EDAM-LIVE-AND-VIDEO.md) for the current controls and sample. Older planning documents describe earlier versions.
 
 ## Run locally
 
@@ -20,4 +22,4 @@ Run `npm run typecheck` and `npm test` for static and unit checks. With a curren
 
 Read [AGENTS.md](AGENTS.md) before writing code. Work from the repository root in order from shell through audio, check-in, local review and print, then offline release. Keep the microphone, remote APIs, sign-in and uploaded records out of the runtime.
 
-An optional English mono recording belongs at `public/audio/kochi-boat-mono.mp3`. Rebuild after adding it. A 404 on this file is expected during tone-only playback. The prototype cannot establish a diagnosis or demonstrate recovery.
+The included `public/audio/kochi-boat-mono.mp3` is a 44.1 kHz mono English narration synthesized locally with Microsoft Zira Desktop from the sample text. Rebuild after replacing it. A missing file triggers the built-in test tone. The prototype cannot establish a diagnosis or demonstrate recovery.
