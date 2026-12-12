@@ -1,15 +1,26 @@
-import { useEffect, useLayoutEffect, useReducer, useRef } from "react";
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useRuns } from "../storage/Runs";
 import { initial, reducer } from "../checkin/reducer";
 import { bands, deadline, order } from "../checkin/schedule";
 import type { Trial } from "../checkin/types";
 
 export function CheckIn({ menuOpen }: { menuOpen:boolean }) {
   const [state,dispatch] = useReducer(reducer,initial);
+  const [save,setSave] = useState(false);
+  const records=useRuns();
+  const recorded=useRef(false);
   const {phase, token, trials} = state;
   const target = useRef<HTMLButtonElement>(null);
   const onset = useRef<number|null>(null);
   const practice = phase==="practice";
   const active = practice || phase==="visible" || phase==="gap";
+
+  useLayoutEffect(()=>{
+    if (phase==="complete" && !recorded.current) {
+      recorded.current=true;
+      records.complete(trials,save);
+    }
+  },[phase,records.complete,save,trials]);
 
   useEffect(()=>{
     if (!active) return;
@@ -66,9 +77,11 @@ export function CheckIn({ menuOpen }: { menuOpen:boolean }) {
     {phase==="ready" && <>
       <p>Tap the circle when it appears. Four circles will appear one at a time, in silence.</p>
       {state.cancelled && <p role="status">Run cancelled. Nothing saved.</p>}
+      <label className="check"><input type="checkbox" checked={save} onChange={e=>setSave(e.target.checked)}/>Save this run on this device</label>
+      <small>{save?"Finishing replaces any previously saved run on this browser.":"Session only. No record will be kept after reload."}</small>
       <div className="actions">
         <button onClick={()=>dispatch({type:"practice"})}>Try one practice tap</button>
-        <button className="primary" onClick={()=>dispatch({type:"start"})}>Start four taps</button>
+        <button className="primary" disabled={records.busy} onClick={()=>dispatch({type:"start"})}>Start four taps</button>
       </div>
     </>}
     {active && <>
@@ -87,7 +100,12 @@ export function CheckIn({ menuOpen }: { menuOpen:boolean }) {
         <button className="primary" onClick={()=>dispatch({type:"cancel"})}>Stop</button>
       </div>
     </>}
-    {phase==="complete" && <h2>Done</h2>}
+    {phase==="complete" && <>
+      <h2>Done</h2>
+      <p role="status">{records.status}</p>
+      {records.notice && <p>{records.notice}</p>}
+      <a className="primary" href="#review">Review this run</a>
+    </>}
     {!active && <a href="#listen">Back to listening</a>}
   </article>;
 }

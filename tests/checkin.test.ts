@@ -26,3 +26,19 @@ it("enforces the deadline even when timers run late",()=>{
   expect(state.trials.map(t=>t.band)).toEqual(order);
   expect(state.trials.map(t=>t.responseMs)).toEqual([3499,null,null,210]);
 });
+
+import {summary} from "../src/checkin/summary";
+import {csv} from "../src/storage/csv";
+import {validRun} from "../src/storage/runStore";
+import type {Run} from "../src/checkin/types";
+it("summarizes only hits, leaves missing cells blank and rejects fixtures",()=>{
+  const run:Run={version:1,origin:"live-demo",runId:"unit",protocol:"quick4",deadlineMs:3500,
+    trials:order.map((band,i)=>({index:i+1,band,condition:"quiet",input:i===1?null:"touch",
+      outcome:i===1?"timeout":"hit",responseMs:[610,null,730,820][i]}))};
+  expect(summary(run.trials.filter(t=>t.band.endsWith("Left")))).toMatchObject({hits:1,total:2,median:820});
+  expect(summary(run.trials.filter(t=>t.band.endsWith("Right")))).toMatchObject({hits:2,total:2,median:670});
+  expect(summary([run.trials[1]])).toMatchObject({median:null,timeoutFraction:1});
+  expect(csv(run)).toContain('"timeout","",""');
+  expect(validRun({...run,origin:"test-fixture"})).toBe(false);
+  expect(validRun({...run,trials:[]})).toBe(false);
+});

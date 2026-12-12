@@ -122,3 +122,28 @@ nav a {justify-content:flex-start}
 .task {max-width:none}
 @media(max-height:520px){.task {gap:6px;margin:6px auto;padding:10px}.task h1{font-size:1.1rem}.arena{height:85px}}
 
+
+.bands,.sides {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sides {grid-template-columns:repeat(2,minmax(0,1fr))}
+.bands div,.sides div {background:var(--soft);border-radius:12px;padding:15px}
+.run-id {overflow-wrap:anywhere;display:block}
+summary {cursor:pointer;min-height:56px;padding:14px 0}
+@media(max-width:600px){
+  .bands {font-size:.83rem;gap:3px}
+  .bands div,.sides div {padding:9px 4px}
+  .bands strong {display:block;min-height:3em}
+  .sides {grid-template-columns:1fr}
+}
+
+
+@media(min-width:981px){
+  #signals {column-gap:40px}
+  .levels {padding-left:20px;border-left:1px solid var(--line)}
+}
+@media(min-width:981px) and (max-height:760px){
+  .sample p {font-size:1.12rem}
+  .instruction {font-size:1.42rem}
+  .play {min-height:66px}
+  .stage {margin-bottom:6px}
+}
+

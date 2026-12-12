@@ -1,0 +1,18 @@
+.sheet {display:grid;grid-template-columns:66px minmax(0,1fr);gap:5%;padding:4%;border:1px solid var(--line);background:white}
+.cut {position:relative;border:1px dashed var(--ink);display:flex;justify-content:end;min-height:500px;padding:8px}
+.cut strong {writing-mode:vertical-rl;letter-spacing:.03em}
+.paper-marker {position:absolute;inset:4px auto 4px 4px;width:20px}
+.excerpt {font-size:clamp(1.1rem,2vw,1.55rem)}
+.excerpt p,.excerpt h2 {margin-top:1em}
+.excerpt h2 {font-size:1.4em}
+@page {size:A4 portrait;margin:14mm}
+@media print {
+  body {background:white;color:black}
+  header,.print-kit > :not(.sheet) {display:none}
+  main,.print-kit {display:block;width:100%;border:0;padding:0;margin:0}
+  .sheet {border:none;grid-template-columns:22mm 1fr;gap:10mm;padding:0;break-inside:avoid}
+  .cut {height:244mm;border:0.4mm dashed black;padding:4mm 2mm;font-size:16pt}
+  .paper-marker {width:8mm;border:0.5mm solid black;border-right:2mm solid black;print-color-adjust:exact}
+  .paper-marker::after {border-left-color:black}
+  .excerpt {font-size:17pt;line-height:1.45}
+}

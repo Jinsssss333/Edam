@@ -6,6 +6,7 @@ import { Listen } from "../views/Listen";
 import { CheckIn } from "../views/CheckIn";
 import { Review } from "../views/Review";
 import { PrintKit } from "../views/PrintKit";
+import { Runs } from "../storage/Runs";
 
 const routes = [
   { id: "listen", title: "Listen", Icon: Headphones, View: Listen },
@@ -71,7 +72,7 @@ export default function Page() {
           </div>
         </dialog>
       </header>
-      <main ref={main}><View menuOpen={menuOpen} /></main>
+      <main ref={main}><Runs><View menuOpen={menuOpen} /></Runs></main>
     </div>
   );
 }
