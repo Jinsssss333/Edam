@@ -13,7 +13,7 @@ Use this script after the build. Replace every bracket with verified details. If
 ## Before you walk up
 
 - Bring a printed page of the same story with the left marker loose, a spare strip, tested wired stereo earphones, compatible adapter, spare tips, charged laptop and a phone with its own offline copy. Make the line large enough for the room.
-- Open the release, run the stereo check **after** connecting the projector, then disconnect the network. Keep browser zoom readable and silence notifications. Turn off system mono only with the device owner's permission. Keep output comfortable.
+- Connect the projector and use **Check L / R ears** at a comfortable volume. In the production release, press **Play** once to prepare the source. Check the source-specific offline status, press **Stop**, disconnect and verify playback again. If readiness is unverified, skip the offline claim and reload. Keep browser zoom readable and silence notifications.
 - Have a consenting listener ready if possible. Let them decline. Never spend the opening passing around earphones. The whole room sees the moving source and actual signal meters.
 - Prepare three slides, one app window and one backup recording. Select **Centre** and open **How sound moves**. Verify whether the source is the story or test tone. Start with a clean review and no invented records. Keep the cursor on Play. Avoid logins, Wi-Fi setup and typing on stage.
 - Record a short, captioned backup from the working release ahead of time. Show the disconnected network, Play, motion, check-in, saved result and strip. Label a replay as a recording.
@@ -50,7 +50,7 @@ Use this script after the build. Replace every bracket with verified details. If
 
 ### 3 · Let them hear it
 
-**Do** — Switch to the player. Indicate that networking is off. Press Play in **Centre** mode. Let two seconds of narration pass. Select **Move right to left**. Allow one uninterrupted eight-second cycle. Point to the edge when the sound reaches the left. Stop.
+**Do** — Open **Listen** with **How sound moves** expanded. Indicate that networking is off if verified. Press **Play** in **Centre** mode. Let two seconds pass. Select **Move right to left** at standard speed. Point to the edge during the left hold, let the eight-second cycle finish and press **Stop**.
 
 **Test-tone fallback** — If the recording is missing, replace the narration lines below with “This device is generating a test sound. Listen to its direction and watch both signal bars fall during a pause.” Show the printed story as a sample. Omit any claim that the audience heard the story.
 
@@ -60,11 +60,11 @@ Use this script after the build. Replace every bracket with verified details. If
 
 > The same recording travels from the right, through the centre, to the left. The dot shows where the browser places the voice. Those two bars come from the actual audio channels. Watch the left edge as the voice arrives. The story and the sound processing are running on this device.
 
-**If a judge is listening**, ask “Where did the voice finish?” before explaining the direction. Accept their answer. No one has to report hearing a change.
+**If a judge is listening**, ask “Which side did the sound linger on before it returned?” before explaining the direction. Accept their answer. No one has to report hearing a change.
 
 ### 4 · Show the evidence trail
 
-**Do** — Select Check-in, show the instruction, tap the practice target and complete four real trials. Use your own taps by default. Open Review. Point to one band and read its actual result. Do not wait for a better result.
+**Do** — Open **Check-in**, use **Try one practice tap** and tap the practice circle. Use your own run for the demo. For the longer slots, turn on **Save this run on this device** before **Start four taps**. Leave saving off for a volunteer unless they explicitly agree. Complete four trials and choose **Review this run**. Read one actual result. Do not wait for a better result.
 
 > This is a separate, quiet check-in. Four circles appear, one at a time. Each tap or timeout becomes a local record. Here, [read one actual result]. A tap depends on attention, movement and the device. I can show you the interaction. I can't infer recovery from it.
 
@@ -72,7 +72,7 @@ Use this script after the build. Replace every bracket with verified details. If
 
 ### 5 · Make the handoff physical
 
-**Do** — Put the device down. Align the strip on the left of the same story and trace back to the beginning of the next line. Avoid spending this moment in a print dialog.
+**Do** — Open **Paper strip**, point to the first line and put the device down. Align the pre-cut strip on the left of the page and trace back to the beginning of the next line. Skip the print dialog. With test audio, say “Here is the sample page” instead of referring to a story the panel heard.
 
 > Here's the same story on paper. The marker you just saw on screen fits beside the first word. The family can move it to tomorrow's newspaper. If the reader prefers the strip on its own, that's a useful outcome too.
 
@@ -93,7 +93,7 @@ Treat these as inserts into the same six beats. Use only material you actually h
 | Problem | Name the reader's language and one-handed setup. | Identify the caregiver and OT who could challenge the design. |
 | Observation | Give one short consented quote and say who tested what with how much help. | Show the previous design beside the revised one. Say which assumption is still untested. |
 | Audio | Replay the same opening in centre mode and moving mode to separate narration from the effect. | Explain HRTF in one sentence. Show where the two channels split on the architecture slide inset. Mention one actual Manus output and your correction. |
-| Data | Reload offline to show the same run ID. | Open one event and trace its band, outcome and response time to the summary. Show CSV only if already downloaded. |
+| Data | Only after **Saved on this device** and verified offline readiness, note the ID and reload `/#review`. Match it under **Previously saved run**. Skip reload for **Session only**. | Use **Show trial details** to trace one event to the summary. Show CSV only if already downloaded. |
 | Paper | Invite the judge to position a spare strip. | Ask how they would recognise the edge in grayscale. Show the shape and dark rule. |
 | Close | State the cost components and who would replace a lost strip. | Mention the research limitation and explain what would make you simplify the product after a pilot. |
 
@@ -116,7 +116,7 @@ Use the diagram in the [architecture guide](EDAM-ARCHITECTURE.md). Show just two
 
 ## Fieldwork and evidence
 
-Ask a reader to place the strip without coaching, then start and stop the player. Before showing the arc, ask where the sound ended. Ask a caregiver or occupational therapist about the last time reading was difficult at home and what made a tool inconvenient. Record the person's role, permission to quote, task, help needed, unexpected observation, change and retest. Keep identifying information out of the pitch.
+Ask a reader to place the strip without coaching, then start and stop the player. Before showing the arc, ask which side the sound lingered on. Ask a caregiver or occupational therapist about the last time reading was difficult at home and what made a tool inconvenient. Record the person's role, permission to quote, task, help needed, unexpected observation, change and retest. Keep identifying information out of the pitch.
 
 - [NICE NG236, recommendations 1.5.3–4](https://www.nice.org.uk/guidance/ng236/chapter/Recommendations) gives coloured page-edge cues as an example for visual inattention.
 - [Neglect Radio, JMIR 2025](https://www.jmir.org/2025/1/e82442/) studied sound realism and usability in healthy volunteers. It did not establish recovery in stroke survivors.

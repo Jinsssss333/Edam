@@ -36,7 +36,7 @@ This sketch shows the expanded technical view with the player stopped. The openi
 
 **At home** — open Listen → choose language → optionally check the ears → play → choose motion if wanted → stop → take the paper strip. Check-in is never required. Paper is available immediately, even if audio fails.
 
-**On stage** — begin with a prepared offline device → let the panel hear the change → collect four real events → show the saved record after reload → put the same marker on a real page. Reuse the normal controls. No hidden judge mode, forced success, simulated vision loss or preloaded results.
+**On stage** — Listen → Check-in → Review → Paper strip. Use the prepared device to play the change, record four real events, show the current result and put the marker on a real page. In the longer pitch, opt into saving your own run before starting and reload Review only after confirming persistence and offline readiness. No hidden judge mode, forced success, simulated vision loss or preloaded results.
 
 ## 1. Listen · /#listen
 
@@ -63,7 +63,7 @@ One screen with four states. No audio, directional hints, charts, decorative mov
 | State | Controls and text | Behaviour |
 |---|---|---|
 | Ready | “Tap the circle when it appears.” **Try one practice tap**, **Start four taps**, **Save this run on this device** (off), **Back to listening** | If saving is selected, explain that completing the run replaces the previous saved run. Lock the choice when starting. |
-| Practice | One central circle, **Skip practice**, **Stop** | Untimed. On tap or skip, offer **Start four taps**. No practice data is retained. |
+| Practice | One central circle, **Skip practice**, **Stop** | Untimed. On tap or skip, return to Ready with the save choice available before **Start four taps**. No practice data is retained. |
 | Active | One stable target area, a quiet progress label such as “2 of 4”, and **Stop** outside the area | One equal-size circle at a time. Only that circle counts. Stop or interruption returns to Ready with “Run cancelled. Nothing saved.” |
 | Complete | **Done**, save status, **Review this run**, **Back to listening** | The reader sees no score. Provide immediate in-memory review and update storage status only after the transaction settles. |
 
@@ -100,6 +100,6 @@ Use the review as an audit of the interaction. If the judge taps all four, show 
 
 **Print / Save as PDF** — Open the native print dialog from a deliberate click after the local font is ready. Use A4, millimetre dimensions, adequate printer margins, grayscale-safe boundaries and actual-size guidance. Verify the page count and cut line in print preview. Never imply an automatic download. **Back to listening** returns with sound stopped.
 
-**Physical demonstration** — carry a pre-cut spare. Place it beside “ജെട്ടിയിൽ ആദ്യത്തെ ബോട്ട് എത്തി.” Move to the next line, then close the laptop. Do not make the audience wait for a printer.
+**Physical demonstration** — carry a pre-cut spare. Place it beside “ജെട്ടിയിൽ ആദ്യത്തെ ബോട്ട് എത്തി.” Move to the next line, then leave the page visible beside the closing slide. Do not make the audience wait for a printer.
 
 For timing, fallback lines and the physical handoff, use the [pitch guide](EDAM-PITCH.md).
