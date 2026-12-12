@@ -1,0 +1,9 @@
+{
+  "name":"Edam · Spatial attention aid",
+  "short_name":"Edam",
+  "start_url":"/#listen",
+  "display":"standalone",
+  "background_color":"#f6f4ef",
+  "theme_color":"#171c21",
+  "icons":[{"src":"/icons/edam.svg","sizes":"any","type":"image/svg+xml"}]
+}

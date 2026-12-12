@@ -6,6 +6,7 @@ import "./print.css";
 
 export const metadata: Metadata = {
   title: "Listen · Edam",
+  manifest: "/manifest.webmanifest",
   description: "A simple headphone player for spatial sound.",
   icons: { icon: "/icons/edam.svg" },
 };

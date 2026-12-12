@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 3001",
-    "build": "next build",
+    "build": "next build && node scripts/generate-sw.mjs",
     "preview": "serve out -l tcp://127.0.0.1:3000 --no-clipboard --no-port-switching",
     "typecheck": "tsc --noEmit",
     "test": "vitest run tests/trajectory.test.ts tests/checkin.test.ts",
