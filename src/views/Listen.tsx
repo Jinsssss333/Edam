@@ -115,7 +115,10 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
         <div className="readout">L/R signal</div>
         <label>L<meter ref={left} min={0} max={0.12} value={0} aria-label="Left signal" /></label>
         <label>R<meter ref={right} min={0} max={0.12} value={0} aria-label="Right signal" /></label>
-        {test && <p className="source-note">{reasons[source]}. Built-in test tone (drop public/audio/kochi-boat-mono.mp3 to replace)</p>}
+        {test && <>
+          <p className="source-note">{reasons[source]}. Built-in test tone (drop public/audio/kochi-boat-mono.mp3 to replace)</p>
+          <button className="pill" onClick={() => player.current?.retryRecording()}>Retry recording</button>
+        </>}
         {source === "story" && <p className="source-note">The First Boat · Mono recording</p>}
       </section>
       <dialog ref={earCheck} aria-label="Check headphones" onClose={() => player.current?.stop()}>

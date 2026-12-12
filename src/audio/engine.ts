@@ -135,6 +135,12 @@ export class Player {
     }
   }
 
+  retryRecording() {
+    this.clip = undefined;
+    this.source = undefined;
+    return this.play();
+  }
+
   async play(ear?: "left" | "right") {
     const resume = !ear && this.status === "paused";
     this.release();
@@ -143,10 +149,9 @@ export class Player {
     try {
       // Both calls occur in the original button gesture, before the first await.
       const ctx = sharedContext ??= new AudioContext();
-      const ready = ctx.resume();
-      const audio = this.audio ??= graph(ctx);
-      await ready;
+      await ctx.resume();
       if (generation !== this.generation) return;
+      const audio = this.audio ??= graph(ctx);
       if (!ear && !this.clip) {
         const loaded = await this.load(ctx, this.request = new AbortController());
         if (!loaded || generation !== this.generation) return;
