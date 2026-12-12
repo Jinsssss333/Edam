@@ -1,0 +1,16 @@
+# Keep source files and generated text consistent across Windows and Linux.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Preserve audio, fonts and binary assets byte for byte.
+*.mp3 binary
+*.wav binary
+*.woff2 binary
+*.woff binary
+*.png binary
+*.ico binary
+*.jpg binary
+*.webp binary
+*.pdf binary
+*.mp4 binary
