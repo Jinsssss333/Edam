@@ -79,7 +79,7 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
         <h1 tabIndex={-1}>Follow the sound</h1>
         <p className="instruction"><Headphones />{moving ? "With headphones, listen as the sound moves from right to left." : "The sound stays in the centre."}</p>
         <div className="controls">
-          <button className="play" onClick={() => active ? player.current?.stop() : player.current?.play()}>
+          <button className="play" data-active={active} onClick={() => active ? player.current?.stop() : player.current?.play()}>
             {active ? <Square fill="currentColor" /> : <Play className="triangle" fill="currentColor" />}
             {label}
           </button>
@@ -118,8 +118,8 @@ export function Listen({ menuOpen }: { menuOpen: boolean }) {
         </div>
         <div className="readout">Virtual source <span ref={angle}>Centre</span></div>
         <svg className="arc" viewBox="0 0 300 106" aria-hidden="true">
-          <path d="M40 82.5 A127 127 0 0 1 260 82.5" stroke="#97b8ac" fill="none" strokeWidth="6" strokeLinecap="round"/>
-          <circle cx="150" cy="19" r="10" fill="#ffb94d" stroke="#173635" strokeWidth="3" ref={dot} />
+          <path d="M40 82.5 A127 127 0 0 1 260 82.5" stroke="#111111" fill="none" strokeWidth="6" strokeLinecap="square"/>
+          <circle cx="150" cy="19" r="11" fill="#ffb800" stroke="#111111" strokeWidth="3.5" ref={dot} />
           <text x="18" y="89">L</text><text x="272" y="89">R</text>
         </svg>
         <div className="readout">L/R signal <small>RMS · dBFS</small></div>
