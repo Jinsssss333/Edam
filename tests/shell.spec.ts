@@ -8,6 +8,7 @@ test("the patient's first screen opens directly, without a setup task", async ({
     if (new URL(r.url()).origin !== baseURL) unexpected.push(r.url());
   });
   page.on("pageerror", error => unexpected.push(error.message));
+  await page.setViewportSize({width:390,height:844});
   await page.goto("/#unknown");
   await expect(page).toHaveURL(/#listen$/);
   await expect(page.getByRole("heading", {level: 1})).toHaveText("Follow the sound");
@@ -36,12 +37,12 @@ for (const [width, height] of [[320,640], [390,844], [640,400], [1280,720], [192
     const page = await browser.newPage({baseURL, viewport: {width,height}, hasTouch:true});
     await page.goto("/");
     for(const id of views) {
-      await page.getByRole("button", {name:"Menu"}).tap();
-      await page.locator('nav a[href="#' + id + '"]').tap();
+      if(width<1024) await page.getByRole("button", {name:"Menu"}).tap();
+      await page.locator('nav:visible a[href="#' + id + '"]').tap();
       await expect(page).toHaveURL(new RegExp("#" + id + "$"));
       await page.reload();
       await expect(page.locator("h1")).toBeFocused();
-      await expect(page.locator("nav [aria-current]")).toHaveAttribute("href","#"+id);
+      await expect(page.locator(width<1024 ? "dialog nav [aria-current]" : ".tabs [aria-current]")).toHaveAttribute("href","#"+id);
       await page.evaluate(()=>document.fonts.ready);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       for(const el of await page.locator("button:visible, a:visible").all()) {

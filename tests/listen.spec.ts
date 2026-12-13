@@ -57,8 +57,8 @@ test("volume changes real levels, reduced motion hides arc and speed switches pr
 
 test("local file can be paired with text or timed cues and never inherits a different transcript",async({page})=>{
   await page.goto("/#listen");
-  const audio=page.locator('input[accept="audio/*"]');
-  const captions=page.locator('input[accept*=".txt"]');
+  const audio=page.locator('input[accept^="audio/*"]');
+  const captions=page.locator('input[accept^=".txt"]');
   const cue=page.locator(".caption");
   const play=page.locator(".play");
   const recording="public/audio/kochi-boat-mono.mp3";

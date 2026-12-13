@@ -112,6 +112,7 @@ test("Stop during a delayed load cannot start the fallback later", async ({page}
 });
 
 test("playback stops on route exit, silent on return", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
   await page.addInitScript(() => {
     const stop = AudioBufferSourceNode.prototype.stop;
     AudioBufferSourceNode.prototype.stop = function(when) {

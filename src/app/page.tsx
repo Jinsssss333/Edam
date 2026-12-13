@@ -4,14 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { CircleDot, ClipboardList, Headphones, ScrollText, X } from "lucide-react";
 import { Offline } from "./Offline";
 import type { Source } from "../audio/engine";
-import { Listen } from "../views/Listen";
+import { Listen, type Reading } from "../views/Listen";
 import { CheckIn } from "../views/CheckIn";
 import { Review } from "../views/Review";
 import { PrintKit } from "../views/PrintKit";
 import { Runs } from "../storage/Runs";
 
 const routes = [
-  { id: "listen", title: "Listen", Icon: Headphones, View: Listen },
+  { id: "listen", title: "Listen", Icon: Headphones, View: null },
   { id: "checkin", title: "Check-in", Icon: CircleDot, View: CheckIn },
   { id: "review", title: "Review", Icon: ClipboardList, View: Review },
   { id: "print", title: "Paper strip", Icon: ScrollText, View: PrintKit },
@@ -19,6 +19,7 @@ const routes = [
 
 export default function Page() {
   const [source,setSource] = useState<Source>();
+  const [reading,setReading] = useState<Reading>();
   const [route, setRoute] = useState<(typeof routes)[number] | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
@@ -49,10 +50,10 @@ export default function Page() {
     <div className={current.id === "listen" ? "home" : "inner"} inert={!route}>
       <header>
         <div className="brand">Edam <small>Spatial Attention Aid</small><Offline source={source}/></div>
-        <div className="tabs" hidden={menuOpen}>
+        <nav className="tabs" aria-label="Main" hidden={menuOpen}>
           {routes.map(({id,title})=><a key={id} href={"#"+id} aria-current={current.id===id?"page":undefined}>{title}</a>)}
-        </div>
-        <button className="pill" onClick={() => {
+        </nav>
+        <button className="pill menu-button" onClick={() => {
           setMenuOpen(true);
           menu.current?.showModal();
         }} aria-haspopup="dialog">
@@ -75,7 +76,11 @@ export default function Page() {
           </div>
         </dialog>
       </header>
-      <main ref={main}><Runs><View menuOpen={menuOpen} onSource={setSource} /></Runs></main>
+      <main ref={main}>
+        {/* Keep the selected clip in this tab only. Leaving Listen always stops it. */}
+        <Listen visible={current.id==="listen"} menuOpen={menuOpen} onSource={setSource} onReading={setReading}/>
+        <Runs>{View && <View menuOpen={menuOpen} reading={reading}/>}</Runs>
+      </main>
     </div>
   );
 }
