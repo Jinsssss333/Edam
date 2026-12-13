@@ -1,6 +1,6 @@
 # Edam · Architecture decisions
 
-**Status** — English listening shell and audio engine implemented. The check-in, review, printable kit and offline behaviour below are release specifications. Physical headphone and user testing remain open.
+**Status** — The four views, offline worker and local data store are implemented. See the [local release checks](EDAM-DEPLOYMENT-AUDIT.md). Physical headphone, print and user testing remain open.
 
 **Implementation reference** — [Run types](#run-schema) · [Build order](#build-order) · [Screen and button walkthrough](EDAM-WEB-WORKFLOW.md) · [Pitch script](EDAM-PITCH.md)
 
@@ -61,8 +61,8 @@ flowchart TB
 
 ## 3. App lifecycle and smoothness
 
-- **First render.** Static English Listen view. Start with moving sound selected and technical details closed. The central Play button becomes Stop in place. Menu opens the optional tools and stops playback. Read the URL after mounting. Map only `#listen`, `#checkin`, `#review` and `#print`. Empty or invalid hashes land on Listen. Block active controls until the initial hash is resolved. Do not autoplay or open an audio context at startup.
-- **Navigation.** Handle links, browser back/forward and direct hashes through one transition. Cancel the outgoing operation, invalidate pending work, stop sound, abort unfinished trials and remove timers/listeners before showing the next view. Move focus to its heading. Keep a completed run available across views.
+- **First render.** Static English Listen view. Start with moving sound selected and technical details closed. The central Play button becomes Stop in place. Use direct links on desktop. On small screens Menu opens the optional tools and stops playback. Read the URL after mounting. Map only `#listen`, `#checkin`, `#review` and `#print`. Empty or invalid hashes land on Listen. Block active controls until the initial hash is resolved. Do not autoplay or open an audio context at startup.
+- **Navigation.** Handle links, browser back/forward and direct hashes through one transition. Cancel the outgoing operation, invalidate pending work, stop sound, abort unfinished trials and remove timers/listeners before showing the next view. Move focus to its heading. Keep a completed run available across views. Keep the player's settings, decoded clip and caption cues in memory until refresh or replacement. A local transcript also supplies the paper excerpt.
 - **Race protection.** Give each playback request a generation number and each trial an attempt ID plus index. A fetch, decode, timer, end event or double tap carrying an old identity is ignored. An old database read must never overwrite a newer in-memory run. Test delayed responses explicitly.
 - **Interruptions.** On page hide, stop sound and abort incomplete tasks. On return, require an explicit restart. No background timeouts. A disruptive change to the target area's geometry aborts an active run. Ignore cosmetic viewport changes if the target stays put.
 - **Performance.** Reuse the decoded buffer, analyser sample arrays and graph. Update just SVG attributes and meter fills on drawing frames. React updates play status and mode on transitions. Close the drawing loop when hidden or stopped. Never make the whole page render at audio or animation frequency. Preload the local font and reserve space for the main button, marker and meters.
@@ -87,7 +87,7 @@ mono buffer source → HRTF PannerNode → master GainNode → destination
                                                  └→ right analyser
 ```
 
-Both analysers are terminal taps. A separate, exclusive ear check routes a brief low-level signal to the requested channel via a stereo channel merger and the same master gain. It cannot overlap the story. Ear check tests routing, not hearing. Stop cancels either source.
+Both analysers are terminal taps. A separate, exclusive ear check routes a brief low-level signal to the requested channel via a stereo channel merger and the same master gain. It pauses an active story until the user presses Resume. Ear check tests routing, not hearing. Stop cancels either source.
 
 | Command | Behaviour |
 |---|---|
@@ -165,10 +165,10 @@ Use a single serial queue for writes and clear operations. Guard selection again
 
 1. Build static output using Next with `output: 'export'` and `images.unoptimized: true`. Run the worker generator after the build. Register only in the release preview or deployed release. Local development must not inherit stale worker assets. Use a separate port/profile or clear test workers between environments.
 2. Walk regular files under `out/`. Ignore the worker itself and non-runtime artefacts. Derive relative paths, replace Windows backslashes with forward slashes, encode path segments, reject traversal and sort. Hash content plus canonical URL and worker version for a deterministic release. Account for the root document and its index alias. Test with paths containing spaces and Windows separators.
-3. Precache the shell, referenced script chunks, styles, icons, font, manifest, story data and fallback generator. Cache an actual MP3 as a complete optional asset if present. Never add a nonexistent file to a mandatory batch, turn a 404 into cached audio, or return index HTML for an asset request.
+3. Precache the shell, referenced script chunks, styles, icons, font, manifest, story data and fallback generator. After the shell is active, warm the optional MP3 independently with a bounded request. Check its SHA-256 against the exported file before caching. Refill on a successful retry. Never add a nonexistent file to a mandatory batch, turn a 404 into cached audio, or return index HTML for an asset request.
 4. Keep the previous worker active if mandatory installation fails. Avoid replacing an active session mid-run. On activation remove only obsolete Edam release caches. Use matching same-origin GETs and map document navigation to the cached root. Restrict cache lookups to the active release. A release without the file must satisfy the fetch attempt with an honest missing response offline.
 5. Distinguish **Preparing offline**, **App cached**, **Offline ready · story**, **Offline ready · test tone**, and **Online only**. Verify worker control and required assets via a worker message. Story readiness additionally needs cached audio and successful decoding after a gesture. Test-tone readiness requires the working generator. Save status is independent. Never infer readiness from browser connectivity alone.
-6. Adding the real MP3 requires a new build and priming each origin again. Verify the release ID changes, close the old client, reopen, play, and disconnect. No source edit, DB migration or clearing saved runs. A fallback-only release must be usable without a network timeout.
+6. Adding the real MP3 requires a new build and priming each origin again. Verify the release ID changes, close the old client, reopen, play, and disconnect. Keep the transcript and timing windows aligned with any new recording. Preserve the database and its saved run. A fallback-only release must be usable without a network timeout.
 
 <a id="build-order"></a>
 
