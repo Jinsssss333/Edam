@@ -2,11 +2,13 @@ import { story } from "../content/approved-copy.json";
 
 export type Cue = { start: number; end: number; text: string };
 
-// In seconds on the bundled mono recording, independent of the spatial sweep.
-const phrases = story.excerpt.flatMap(line => line.split(/(?<=,)\s+/));
+// Speech boundaries measured on the bundled Kokoro af_heart mono recording.
+// The second sentence has a short breath after "water" as well as the comma.
+const phrases = story.excerpt.flatMap(line => line.split(/(?<=,|water)\s+/));
 const windows = [
-  [0, 3.57], [4.62, 9.03], [9.54, 12.53], [13.57, 14.37], [14.87, 16.42],
-  [17.49, 18.39], [18.89, 22.04], [23.09, 24.37], [24.90, 27.57]
+  [0, 2.86], [3.48, 5.95], [6.22, 8.20], [8.66, 11.31],
+  [11.94, 12.63], [12.81, 13.96], [14.59, 15.42], [15.74, 18.34],
+  [18.97, 20.06], [20.34, 22.60]
 ];
 export const storyCues = windows.map(([start,end],i)=>({start,end,text:phrases[i]}));
 
