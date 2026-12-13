@@ -1,28 +1,53 @@
 # Edam
 
-Edam is an English, sound-first prototype for exploring spatial attention after stroke. Put on stereo headphones and press **Play**. The sound moves from right to left. Press the same button to **Stop**. No reading or check-in is required.
+*TechX CogniCraft 2026 · Accessibility prototype*
 
-**Working now** — the English player supports spatial playback, an optional three-step guide, ear checks, measured channel levels, local audio import, a quiet four-target check-in, opt-in IndexedDB storage, CSV export and a printable A4 marker. The production build caches the app for offline use. Play once and verify the source-specific readiness badge before disconnecting. Human headphone comfort and user evaluation remain open.
+> Where does the next line begin?
 
-**Rehearsal** — view the [TechX CogniCraft 2026 pitch deck (PDF)](docs/EDAM-PITCH-DECK.pdf) alongside the [live walkthrough and three-minute video edit](docs/EDAM-LIVE-AND-VIDEO.md) for the current controls and sample. See the [verification checklist](docs/EDAM-DEPLOYMENT-AUDIT.md) for the differences between the local release and the published build.
+Edam explores a simple cue for readers with left-sided spatial neglect after stroke. Through stereo headphones, an English recording moves from right to left. A printable strip marks the left edge of a book or newspaper and can be used on its own.
+
+**[Try Edam on Manus](https://edamapp-dtvdcdgy.manus.space/#listen)** · [Pitch deck (PDF)](docs/EDAM-PITCH-DECK.pdf) · [Demo walkthrough](docs/EDAM-LIVE-AND-VIDEO.md)
+
+## Try it
+
+1. Put on stereo headphones and start at a low volume.
+2. Press **Play** and follow the sound.
+3. Press **Stop** when you’re done.
+
+The current build includes a collapsible **How to use Edam** guide below Play. Open **How sound moves** to compare the centred and moving voice and see the virtual source and measured left/right signals.
+
+| View | What you can do |
+|---|---|
+| **Listen** | Start, pause or stop the moving cue. Set the sweep speed, check each ear, toggle captions or load local audio. |
+| **Check-in** | Try one practice tap, then tap four circles as they appear. The activity is optional and runs in silence. |
+| **Review** | Inspect taps and timeouts, export a CSV, or clear a saved run. A completed check-in is temporary unless you opt to save it. |
+| **Paper strip** | Print the A4 sheet at actual size, cut out the strip and place it along the left edge of the page. |
+
+For offline use, open the app online and press Play once. Check for **Offline ready · story** or **Offline ready · test tone** before disconnecting.
+
+## How it works
+
+- **Next.js static export** serves the four views from a single page.
+- **Web Audio** spatialises the same mono recording with a head-related transfer function (HRTF). Its meters sample the stereo output.
+- **A service worker** caches the app and bundled audio. **IndexedDB** keeps at most one completed run in this browser when the user opts in. The interface requires no account or backend.
+- **A4 print layout** carries the left-edge cue onto a page. The saved check-in and audio player are independent of the strip.
+
+## What we have tested
+
+Browser tests exercise playback, the measured signals, opt-in saving, offline reloads and the print layout. A four-tap demo describes one interaction. Comfort, use by intended readers and clinical benefit remain unevaluated.
+
+We’re seeking an introduction to an occupational therapist in Kochi to review the reading routine and help plan a consented usability evaluation. The first questions are whether readers can start and stop comfortably and which cue they choose to use again. See the [verification checklist](docs/EDAM-DEPLOYMENT-AUDIT.md) and [pitch evidence and Q&A](docs/EDAM-PITCH.md).
 
 ## Run locally
 
-Use Node.js 24 and npm. Install with `npm ci`. Run `npm run dev` for development on port 3001. For a presentation build, run `npm run build` and then `npm run preview`. Open [the static preview](http://127.0.0.1:3000/#listen).
+Use Node.js 24 and npm. Run `npm ci` to install dependencies. Run `npm run dev` for development on port 3001. To test the offline release, run `npm run build` and then `npm run preview`. Open the [static preview](http://127.0.0.1:3000/#listen).
 
-Run `npm run typecheck` and `npm test` for static and unit checks. With a current build and Chrome installed, `npm run test:e2e` starts a temporary preview on port 3000. Stop any existing preview on that port first, or set `EDAM_PREVIEW` to an already running local preview URL.
+Run `npm run typecheck` and `npm test` for static and unit checks. With a current build and Chrome installed, `npm run test:e2e` starts its own preview on port 3000. If a preview is already running, point `EDAM_PREVIEW` at that URL.
 
-## Start here
+### Project references
 
-1. [Architecture and build order](docs/EDAM-ARCHITECTURE.md) — runtime boundaries, audio scheduling, run types, consent, storage and release checks.
-2. [Screen and button walkthrough](docs/EDAM-WEB-WORKFLOW.md) — the four views, accessibility, controls and states.
-3. [Pitch deck (PDF)](docs/EDAM-PITCH-DECK.pdf) — seven-slide TechX CogniCraft 2026 pitch deck plus three appendix slides (architecture, eight design lenses and judge Q&A).
-4. [Pitch and Q&A](docs/EDAM-PITCH.md) — evidence, fieldwork and three, four and five-minute presentations.
+- [Architecture and build order](docs/EDAM-ARCHITECTURE.md)
+- [Screen and button walkthrough](docs/EDAM-WEB-WORKFLOW.md)
+- [Repository rules](AGENTS.md)
 
-## Implementation contract
-
-Read [AGENTS.md](AGENTS.md) before writing code. Work from the repository root in order from shell through audio, check-in, local review and print, then offline release. Keep the microphone, remote APIs, sign-in and uploaded records out of the runtime.
-
-The included `public/audio/kochi-boat-mono.mp3` is a 44.1 kHz mono English narration synthesized offline with [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) v1.0 int8, voice `af_heart`, speed 0.9. No voice model runs in the app. After replacing it, align `src/audio/captions.ts` and the English excerpt with your new recording and rebuild. A missing file triggers the built-in test tone. For a temporary replacement, choose **Load local audio** with one recording and an optional TXT, SRT or VTT file. TXT timing is estimated. Edam uses an excerpt on the paper guide. Files stay in the current tab and disappear on reload.
-
-The prototype cannot establish a diagnosis or demonstrate recovery.
+The bundled English recording is a 44.1 kHz mono MP3 synthesized offline with Kokoro ONNX v1.0 int8, voice `af_heart`, at speed 0.9. If you replace it, align `src/audio/captions.ts` and the English excerpt before rebuilding. Missing audio uses the labelled built-in tone. Uploaded audio and optional TXT, SRT or VTT captions stay in the current tab. TXT uses estimated timings. [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx)
