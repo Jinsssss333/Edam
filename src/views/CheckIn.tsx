@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { useRuns } from "../storage/Runs";
 import { initial, reducer } from "../checkin/reducer";
 import { bands, deadline, order } from "../checkin/schedule";
@@ -10,6 +10,7 @@ export function CheckIn({ menuOpen }: { menuOpen:boolean }) {
   const records=useRuns();
   const recorded=useRef(false);
   const {phase, token, trials} = state;
+  const arena = useRef<HTMLDivElement>(null);
   const target = useRef<HTMLButtonElement>(null);
   const onset = useRef<number|null>(null);
   const practice = phase==="practice";
@@ -22,23 +23,38 @@ export function CheckIn({ menuOpen }: { menuOpen:boolean }) {
     }
   },[phase,records.complete,save,trials]);
 
-  useEffect(()=>{
-    if (!active) return;
-    const cancel = ()=>dispatch({type:"cancel"});
+  const cancel = useCallback(()=>{
+    setSave(false);
+    dispatch({type:"cancel"});
+  },[]);
+
+  useLayoutEffect(()=>{
+    if (!active || !arena.current) return;
+    const area = arena.current;
+    const initialBox = area.getBoundingClientRect();
+    const resize = ()=>{
+      const box=area.getBoundingClientRect();
+      // Ignore browser chrome changes that leave all target positions intact.
+      if (Math.abs(box.left-initialBox.left)>1 || Math.abs(box.top-initialBox.top)>1 ||
+          Math.abs(box.width-initialBox.width)>1 || Math.abs(box.height-initialBox.height)>1) cancel();
+    };
     const hide = ()=>{ if (document.hidden) cancel(); };
     const escape = (e:KeyboardEvent)=>{ if (e.key==="Escape") cancel(); };
-    if (menuOpen) cancel();
-    window.addEventListener("resize",cancel);
+    if (menuOpen || document.hidden) {cancel(); return;}
+    const observer = typeof ResizeObserver==="undefined" ? null : new ResizeObserver(resize);
+    observer?.observe(area);
+    window.addEventListener("resize",resize);
     window.addEventListener("pagehide",cancel);
     document.addEventListener("visibilitychange",hide);
     document.addEventListener("keydown",escape);
     return ()=>{
-      window.removeEventListener("resize",cancel);
+      observer?.disconnect();
+      window.removeEventListener("resize",resize);
       window.removeEventListener("pagehide",cancel);
       document.removeEventListener("visibilitychange",hide);
       document.removeEventListener("keydown",escape);
     };
-  },[active,menuOpen]);
+  },[active,menuOpen,cancel]);
 
   useLayoutEffect(()=>{
     if (phase==="gap") {
@@ -50,7 +66,8 @@ export function CheckIn({ menuOpen }: { menuOpen:boolean }) {
     const frame = requestAnimationFrame(()=>{
       if (!target.current || document.hidden) return;
       target.current.style.visibility="visible";
-      target.current.focus({preventScroll:true});
+      // Keep deliberate keyboard focus on Stop or another control.
+      if (document.activeElement===document.body) target.current.focus({preventScroll:true});
       onset.current=performance.now();
       if (phase==="practice") return;
       function expire() {
@@ -86,7 +103,7 @@ export function CheckIn({ menuOpen }: { menuOpen:boolean }) {
     </>}
     {active && <>
       <p>{practice?"Practice":(trials.length+1)+" of 4"}</p>
-      <div className="arena">
+      <div className="arena" ref={arena}>
         {phase!=="gap" && <button className="target" key={token} ref={target} aria-label="Tap circle"
           style={{left:(practice?50:bands[order[trials.length]].x)+"%",visibility:"hidden"}}
           onPointerDown={e=>{if(e.isPrimary && e.button===0) tap(e.pointerType==="mouse"?"mouse":"touch");}}
@@ -97,14 +114,14 @@ export function CheckIn({ menuOpen }: { menuOpen:boolean }) {
       </div>
       <div className="actions end">
         {practice && <button onClick={()=>dispatch({type:"ready"})}>Skip practice</button>}
-        <button className="primary" onClick={()=>dispatch({type:"cancel"})}>Stop</button>
+        <button className="primary" onClick={cancel}>Stop</button>
       </div>
     </>}
     {phase==="complete" && <>
       <h2>Done</h2>
       <p role="status">{records.status}</p>
       {records.notice && <p>{records.notice}</p>}
-      <a className="primary" href="#review">Review this run</a>
+      {records.current && <a className="primary" href="#review">Review this run</a>}
     </>}
     {!active && <a href="#listen">Back to listening</a>}
   </article>;
