@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "@fontsource-variable/dm-sans";
 import "./globals.css";
+import "./records.css";
 import "./print.css";
 
 export const metadata: Metadata = {
