@@ -4,7 +4,7 @@ import { coordinates, transition, type Cycle } from "./trajectory";
 import { testTone } from "./tone";
 import { captionAt, parseCaptions, storyCues, type Cue } from "./captions";
 
-export type Playback = "idle" | "loading" | "playing" | "paused" | "ended" | "left" | "right" | "error";
+export type Playback = "idle" | "loading" | "playing" | "paused" | "ended" | "left" | "right" | "file-error" | "error";
 export type Source = "story" | "missing" | "network" | "invalid" | "local";
 let sharedContext: AudioContext | undefined;
 
@@ -52,14 +52,27 @@ export class Player {
   private source?: Source;
   private volume = 0.8;
   private localCues: Cue[] = [];
+  private captionGeneration = 0;
+  private pausedForEar = false;
 
-  async attachCaptions(file:File) {
-    const clip=this.clip;
-    if (this.source!=="local" || !clip) return;
-    const contents=await file.text();
-    if (this.clip!==clip) return;
-    this.localCues=parseCaptions(file.name,contents,clip.duration);
-    return true;
+  getLocalTranscript(): string[] {
+    return this.source === "local" ? this.localCues.map(cue => cue.text) : [];
+  }
+
+  async attachCaptions(file: File) {
+    const clip = this.clip;
+    if (this.source !== "local" || !clip) return;
+    const generation = ++this.captionGeneration;
+    try {
+      const contents = await file.text();
+      if (generation !== this.captionGeneration) return;
+      this.localCues = parseCaptions(file.name, contents, clip.duration);
+      return true;
+    } catch (error) {
+      if (generation !== this.captionGeneration) return;
+      this.localCues = [];
+      throw error;
+    }
   }
 
   setVolume(value: number) {
@@ -67,30 +80,53 @@ export class Player {
     if (this.audio) this.audio.volume.gain.setTargetAtTime(value, this.audio.ctx.currentTime, 0.015);
   }
 
-  async useFile(file: File) {
+  private clearSelection() {
+    // Invalidate the previous recording before the first await. Failed or
+    // cancelled replacements must never let Play replay somebody else's clip.
+    this.clip = undefined;
+    this.source = undefined;
+    this.localCues = [];
     this.stop();
+  }
+
+  async useFile(file: File) {
+    this.clearSelection();
     const generation = this.generation;
     this.set("loading");
+    let ctx: AudioContext;
     try {
-      const ctx = sharedContext ??= new AudioContext();
+      ctx = sharedContext ??= new AudioContext();
       await ctx.resume();
+    } catch {
       if (generation !== this.generation) return;
+      this.set("error");
+      return false;
+    }
+    if (generation !== this.generation) return;
+    try {
       const bytes = await file.arrayBuffer();
       if (generation !== this.generation) return;
       const buffer = await ctx.decodeAudioData(bytes);
       if (generation !== this.generation) return;
-      const mono = ctx.createBuffer(1, buffer.length, buffer.sampleRate);
-      const out = mono.getChannelData(0);
-      for (let c = 0; c < buffer.numberOfChannels; c++) {
-        const samples = buffer.getChannelData(c);
-        for (let i = 0; i < samples.length; i++) out[i] += samples[i] / buffer.numberOfChannels;
+      if (!buffer.length || !buffer.numberOfChannels) throw new Error("No audio samples");
+      if (buffer.numberOfChannels === 1) {
+        this.clip = buffer;
+      } else {
+        const mono = ctx.createBuffer(1, buffer.length, buffer.sampleRate);
+        const out = mono.getChannelData(0);
+        for (let c = 0; c < buffer.numberOfChannels; c++) {
+          const samples = buffer.getChannelData(c);
+          for (let i = 0; i < samples.length; i++) out[i] += samples[i] / buffer.numberOfChannels;
+        }
+        this.clip = mono;
       }
-      this.clip = mono;
-      this.localCues = [];
       this.source = "local";
       this.set("idle");
+      return true;
     } catch {
-      if (generation === this.generation) this.set("error");
+      if (generation !== this.generation) return;
+      this.set("file-error");
+      return false;
     }
   }
 
@@ -171,7 +207,7 @@ export class Player {
   configure(moving: boolean, cycle: Cycle) {
     const now = this.audio?.ctx.currentTime ?? 0;
     const position = this.angle(now);
-    const phase = this.status === "paused" ? this.pausedPhase : now - this.origin;
+    const phase = this.status === "paused" || this.pausedForEar ? this.pausedPhase : now - this.origin;
     if (moving !== this.moving) {
       this.from = position;
       this.pausedPhase = this.status === "playing" ? -0.8 : 0;
@@ -186,14 +222,15 @@ export class Player {
   }
 
   retryRecording() {
-    this.clip = undefined;
-    this.source = undefined;
-    this.localCues = [];
+    this.clearSelection();
     return this.play();
   }
 
   async play(ear?: "left" | "right") {
-    const resume = !ear && this.status === "paused";
+    if (ear && this.status === "playing") this.pause();
+    const interrupted = this.status === "paused" || this.pausedForEar;
+    this.pausedForEar = !!ear && interrupted;
+    const resume = !ear && interrupted;
     this.release();
     const generation = this.generation;
     this.set("loading");
@@ -203,7 +240,8 @@ export class Player {
       await ctx.resume();
       if (generation !== this.generation) return;
       const audio = this.audio ??= graph(ctx);
-      audio.volume.gain.value = this.volume;
+      audio.volume.gain.cancelScheduledValues(0);
+      audio.volume.gain.setValueAtTime(this.volume, ctx.currentTime);
       if (!ear && !this.clip) {
         const loaded = await this.load(ctx, this.request = new AbortController());
         if (!loaded || generation !== this.generation) return;
@@ -223,7 +261,13 @@ export class Player {
         gain.linearRampToValueAtTime(0.055, now + 0.06);
         gain.setValueAtTime(0.055, now + 0.65);
         gain.linearRampToValueAtTime(0, now + 0.8);
-        oscillator.onended = () => { if (generation === this.generation) this.stop(); };
+        oscillator.onended = () => {
+          if (generation !== this.generation) return;
+          if (!this.pausedForEar) return this.stop();
+          this.release();
+          this.pausedForEar = false;
+          this.set("paused");
+        };
         oscillator.start(now);
         oscillator.stop(now + 0.8);
         this.set(ear);
@@ -288,12 +332,15 @@ export class Player {
   }
 
   stop() {
+    this.captionGeneration++;
+    this.pausedForEar = false;
     this.release();
     this.offset = this.pausedPhase = 0;
     this.set("idle");
   }
 
   dispose() {
+    this.captionGeneration++;
     this.release();
     this.audio?.disconnect();
   }
