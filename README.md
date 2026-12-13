@@ -2,9 +2,9 @@
 
 Edam is an English, sound-first prototype for exploring spatial attention after stroke. Put on stereo headphones and press **Play**. The sound moves from right to left. Press the same button to **Stop**. No reading or check-in is required.
 
-**Working now** — the English player supports spatial playback, ear checks, measured channel levels, local audio import, a quiet four-target check-in, opt-in IndexedDB storage, CSV export and a printable A4 marker. The production build caches the app for offline use. Play once and verify the source-specific readiness badge before disconnecting. Human headphone comfort and user evaluation remain open.
+**Working now** — the English player supports spatial playback, an optional three-step guide, ear checks, measured channel levels, local audio import, a quiet four-target check-in, opt-in IndexedDB storage, CSV export and a printable A4 marker. The production build caches the app for offline use. Play once and verify the source-specific readiness badge before disconnecting. Human headphone comfort and user evaluation remain open.
 
-**Rehearsal** — use the [live walkthrough and three-minute video edit](docs/EDAM-LIVE-AND-VIDEO.md) for the current controls and sample. See the [verification checklist](docs/EDAM-DEPLOYMENT-AUDIT.md) for the differences between the local release and the published build.
+**Rehearsal** — view the [TechX CogniCraft 2026 pitch deck (PDF)](docs/EDAM-PITCH-DECK.pdf) alongside the [live walkthrough and three-minute video edit](docs/EDAM-LIVE-AND-VIDEO.md) for the current controls and sample. See the [verification checklist](docs/EDAM-DEPLOYMENT-AUDIT.md) for the differences between the local release and the published build.
 
 ## Run locally
 
@@ -16,7 +16,8 @@ Run `npm run typecheck` and `npm test` for static and unit checks. With a curren
 
 1. [Architecture and build order](docs/EDAM-ARCHITECTURE.md) — runtime boundaries, audio scheduling, run types, consent, storage and release checks.
 2. [Screen and button walkthrough](docs/EDAM-WEB-WORKFLOW.md) — the four views, accessibility, controls and states.
-3. [Pitch and Q&A](docs/EDAM-PITCH.md) — evidence, fieldwork and three, four and five-minute presentations.
+3. [Pitch deck (PDF)](docs/EDAM-PITCH-DECK.pdf) — seven-slide TechX CogniCraft 2026 pitch deck plus three appendix slides (architecture, eight design lenses and judge Q&A).
+4. [Pitch and Q&A](docs/EDAM-PITCH.md) — evidence, fieldwork and three, four and five-minute presentations.
 
 ## Implementation contract
 
