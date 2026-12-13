@@ -2,9 +2,9 @@
 
 Edam is an English, sound-first prototype for exploring spatial attention after stroke. Put on stereo headphones and press **Play**. The sound moves from right to left. Press the same button to **Stop**. No reading or check-in is required.
 
-**Working now** — the Gemini layout connects to spatial playback, ear checks, measured channel levels, local audio import, a quiet four-target check-in, opt-in IndexedDB storage, CSV export and a printable A4 marker. The production build caches the app for offline use. Play once and verify the source-specific readiness badge before disconnecting. Human headphone comfort and user evaluation remain open.
+**Working now** — the English player supports spatial playback, ear checks, measured channel levels, local audio import, a quiet four-target check-in, opt-in IndexedDB storage, CSV export and a printable A4 marker. The production build caches the app for offline use. Play once and verify the source-specific readiness badge before disconnecting. Human headphone comfort and user evaluation remain open.
 
-**Rehearsal** — use the [live walkthrough and three-minute video edit](docs/EDAM-LIVE-AND-VIDEO.md) for the current controls and sample. Older planning documents describe earlier versions.
+**Rehearsal** — use the [live walkthrough and three-minute video edit](docs/EDAM-LIVE-AND-VIDEO.md) for the current controls and sample. See the [verification checklist](docs/EDAM-DEPLOYMENT-AUDIT.md) for the differences between the local release and the published build.
 
 ## Run locally
 
@@ -22,4 +22,6 @@ Run `npm run typecheck` and `npm test` for static and unit checks. With a curren
 
 Read [AGENTS.md](AGENTS.md) before writing code. Work from the repository root in order from shell through audio, check-in, local review and print, then offline release. Keep the microphone, remote APIs, sign-in and uploaded records out of the runtime.
 
-The included `public/audio/kochi-boat-mono.mp3` is a 44.1 kHz mono English narration synthesized locally with Microsoft Zira Desktop from the sample text. Rebuild after replacing it. A missing file triggers the built-in test tone. The prototype cannot establish a diagnosis or demonstrate recovery.
+The included `public/audio/kochi-boat-mono.mp3` is a 44.1 kHz mono English narration synthesized offline with [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx) v1.0 int8, voice `af_heart`, speed 0.9. No voice model runs in the app. After replacing it, align `src/audio/captions.ts` and the English excerpt with your new recording and rebuild. A missing file triggers the built-in test tone. For a temporary replacement, choose **Load local audio** with one recording and an optional TXT, SRT or VTT file. TXT timing is estimated. Edam uses an excerpt on the paper guide. Files stay in the current tab and disappear on reload.
+
+The prototype cannot establish a diagnosis or demonstrate recovery.
