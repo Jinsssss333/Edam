@@ -177,6 +177,17 @@ export function Listen({ menuOpen, visible, onSource, onReading }:Props) {
             test ? "Built-in test tone" : source==="story" ? story.title : ""}
         </span>
       </div>
+      <details className="listen-guide drawer">
+        <summary>How to use Edam<ChevronDown aria-hidden="true" /></summary>
+        <div className="listen-guide-body">
+          <ol>
+            <li>Put on stereo headphones. Start at a low volume.</li>
+            <li>Press <strong>Play</strong> and follow the sound.</li>
+            <li>Press <strong>Stop</strong> when you’re done.</li>
+          </ol>
+          <a href="#print">Using paper? Open Paper strip</a>
+        </div>
+      </details>
       <section className="settings card">
         <h2 className="sr-only">Audio controls</h2>
         <div className="setting">Mode

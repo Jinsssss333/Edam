@@ -8,7 +8,7 @@ for (const [width,height] of [[320,640],[390,844],[640,400],[1024,768],[1280,720
     await page.setViewportSize({width,height});
     await page.emulateMedia({reducedMotion:"no-preference"});
     await page.goto("/");
-    await expect(page.getByText("Start at a low volume.")).toBeVisible();
+    await expect(page.getByText("Start at a low volume.", {exact:true})).toBeVisible();
     const play=page.locator(".play");
     const bounds=await play.boundingBox();
     expect(bounds!.x+bounds!.width/2).toBeGreaterThanOrEqual(width/2);

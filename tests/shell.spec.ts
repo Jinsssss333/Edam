@@ -32,6 +32,21 @@ test("the patient's first screen opens directly, without a setup task", async ({
   expect(unexpected).toEqual([]);
 });
 
+test("the optional guide opens with the keyboard and links to the printable strip", async ({page}) => {
+  await page.setViewportSize({width:320,height:640});
+  await page.goto("/#listen");
+  const guide = page.locator(".listen-guide");
+  const steps = guide.getByRole("list");
+  await expect(page.getByRole("button", {name:"Play",exact:true})).toBeInViewport();
+  await expect(guide).toHaveJSProperty("open", false);
+  await expect(steps).toBeHidden();
+  await guide.locator("summary").press("Enter");
+  await expect(steps.getByRole("listitem")).toHaveCount(3);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await guide.getByRole("link", {name:"Using paper? Open Paper strip"}).click();
+  await expect(page.getByRole("heading", {name:"Paper strip",exact:true})).toBeFocused();
+});
+
 for (const [width, height] of [[320,640], [390,844], [640,400], [1280,720], [1920,1080]]) {
   test(`touch and hash reload at ${width} x ${height}`, async ({browser,baseURL}) => {
     const page = await browser.newPage({baseURL, viewport: {width,height}, hasTouch:true});
