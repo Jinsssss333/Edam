@@ -12,7 +12,7 @@ export function Offline({source}:{source?:Source}){
     const sw=navigator.serviceWorker;
     let channel:MessageChannel|undefined;
     const fail=()=>{if(alive) setCache("none");};
-    const timer=setTimeout(fail,12000);
+    let timer:number;
     const check=()=>{
       const worker=sw.controller;
       if(!alive || !worker) return;
@@ -21,16 +21,30 @@ export function Offline({source}:{source?:Source}){
       channel.port1.onmessage=event=>{
         if(!alive || worker!==sw.controller) return;
         clearTimeout(timer);
-        setCache(!event.data.ready?"none":event.data.story?"story":"app");
+        const report=event.data;
+        if (report?.ready!==true || typeof report.story!=="boolean") return fail();
+        setCache(report.story?"story":"app");
       };
       worker.postMessage("check-release",[channel.port2]);
     };
-    sw.addEventListener("controllerchange",check);
-    sw.register("/sw.js",{updateViaCache:"none"}).then(()=>sw.ready).then(check,fail);
+    const refresh=()=>{
+      if(!alive) return;
+      clearTimeout(timer);
+      timer=window.setTimeout(fail,12000);
+      setCache("preparing");
+      check();
+    };
+    sw.addEventListener("controllerchange",refresh);
+    window.addEventListener("online",refresh);
+    window.addEventListener("pageshow",refresh);
+    refresh();
+    if(!sw.controller) sw.register("/sw.js",{updateViaCache:"none"}).then(()=>sw.ready).then(check,fail);
     return ()=>{
       alive=false;
       channel?.port1.close();
-      sw.removeEventListener("controllerchange",check);
+      sw.removeEventListener("controllerchange",refresh);
+      window.removeEventListener("online",refresh);
+      window.removeEventListener("pageshow",refresh);
       clearTimeout(timer);
     };
   },[source]);
