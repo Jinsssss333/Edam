@@ -39,6 +39,15 @@ async function playLocal(page: Page, text: string) {
 
 const localCue = "00:00.000 --> 00:11.900\nLocal caption";
 
+test("missing Web Audio offers a usable paper guide instead of a permanent retry", async ({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(window,"AudioContext",{value:undefined}));
+  await page.goto("/");
+  await expect(page.getByText(/Spatial audio is unavailable/)).toBeVisible();
+  await expect(page.getByRole("button",{name:"Retry"})).toHaveCount(0);
+  await page.getByRole("link",{name:"Use the paper strip"}).click();
+  await expect(page.locator(".sheet")).toContainText("Kochi");
+});
+
 test("a failed replacement cannot retry the previous audio or expose its captions", async ({page}) => {
   await playLocal(page, localCue);
   await audio(page).setInputFiles({name:"broken.mp3", mimeType:"audio/mpeg", buffer:Buffer.from("unreadable")});

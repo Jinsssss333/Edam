@@ -186,7 +186,8 @@ dialog nav a {justify-content:flex-start}
 }
 @media(max-width:365px){
   .options button {min-width:64px;padding-inline:8px}
-  .setting:has(.options) {gap:0}
+  .setting:has(.options) {gap:0;justify-content:space-between}
+  .setting:not(:has(.ears)) .options button {padding-inline:6px;font-size:.95rem}
   .controls .pause {font-size:1rem}
 }
 @media(max-height:530px){
@@ -205,6 +206,7 @@ dialog nav a {justify-content:flex-start}
 }
 @media(max-width:820px) and (max-height:530px){
   .stage[data-active=true] .controls .pause {grid-column:1}
+  .stage:has(.drawer-toggle[aria-expanded=true]) {margin-bottom:60px}
 }
 @media(min-width:1024px) and (max-height:850px) {
   header {padding-block:6px}

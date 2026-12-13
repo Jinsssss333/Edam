@@ -23,7 +23,9 @@ export function Listen({ menuOpen, visible, onSource, onReading }:Props) {
   const [show, setShow] = useState(false);
   const [volume, setVolume] = useState(80);
   const [reduce, setReduce] = useState(false);
+  const [unsupported, setUnsupported] = useState(false);
   useEffect(() => {
+    setUnsupported(typeof AudioContext === "undefined" || typeof PannerNode === "undefined");
     const system = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduce(system.matches);
     sync();
@@ -139,6 +141,14 @@ export function Listen({ menuOpen, visible, onSource, onReading }:Props) {
   const test = source && source !== "story" && source !== "local";
   const label = active ? "Stop" : status === "ended" ? "Replay" : status === "error" ? "Retry" : status==="file-error" ? "Play default audio" : "Play";
 
+  if (unsupported) return visible && (
+    <article className="page">
+      <h1 tabIndex={-1}>Listen</h1>
+      <p role="status">Spatial audio is unavailable in this browser. Open Edam in a browser with Web Audio, such as Chrome, to listen.</p>
+      <a className="primary" href="#print">Use the paper strip</a>
+    </article>
+  );
+
   return (
     <div hidden={!visible} className={reduce ? "stage reduce" : "stage"} data-active={active}>
       <span className="edge" ref={marker} aria-hidden="true" />
@@ -162,7 +172,7 @@ export function Listen({ menuOpen, visible, onSource, onReading }:Props) {
         </div>
         <span className={test || ["error","file-error","loading"].includes(status) ? "player-status" : "player-status sr-only"} role="status">
           {status==="file-error" ? "Could not open that file. Choose another recording or play the default audio." :
-            status==="error" ? "Audio unavailable. Check your output and retry." :
+            status==="error" ? <>Audio unavailable. Check your output and retry. <a href="#print">Use the paper strip</a></> :
             status==="loading" ? "Preparing sound…" : source==="local" ? "Local recording · mono" :
             test ? "Built-in test tone" : source==="story" ? story.title : ""}
         </span>
